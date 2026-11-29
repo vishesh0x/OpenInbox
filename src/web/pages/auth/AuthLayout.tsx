@@ -7,7 +7,7 @@ export function AuthLayout({ title, subtitle, children, footer, wide }: { title:
       <div className={wide ? 'w-full max-w-2xl' : 'w-full max-w-sm'}>
         <div className="mb-6 flex flex-col items-center text-center">
           <LogoMark size={44} />
-          <h1 className="mt-4 text-xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-display mt-4 text-2xl font-normal tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
         </div>
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">{children}</div>

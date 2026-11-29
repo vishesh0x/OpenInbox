@@ -3,8 +3,8 @@ export function LogoMark({ size = 28 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <defs>
         <linearGradient id="oi-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#4338ca" />
+          <stop offset="0" stopColor="#7d7bff" />
+          <stop offset="1" stopColor="#4f39f6" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="15" fill="url(#oi-g)" />

@@ -138,13 +138,13 @@ export function frameDocument(body: string, opts: { allowImages: boolean; dark?:
   const csp = `default-src 'none'; img-src data: blob: ${origin}${remote}; style-src 'unsafe-inline'${remote}; font-src data:${remote}; media-src 'none'; form-action 'none'`;
   const colors = opts.dark
     ? `:root{color-scheme:dark}
-html,body{margin:0;padding:0;background:transparent;color:#e4e4ea}
-a{color:#b3aeff}
-blockquote{margin:0 0 0 .6em;padding-left:.8em;border-left:3px solid #33333d;color:#a1a1ad}
-hr{border:0;border-top:1px solid #2c2c36}`
-    : `html,body{margin:0;padding:0;background:#fff;color:#1f1f24}
-a{color:#4338ca}
-blockquote{margin:0 0 0 .6em;padding-left:.8em;border-left:3px solid #d6d6de;color:#55555f}`;
+html,body{margin:0;padding:0;background:transparent;color:#fafaf9}
+a{color:#a5a3ff}
+blockquote{margin:0 0 0 .6em;padding-left:.8em;border-left:3px solid #44403c;color:#a8a29e}
+hr{border:0;border-top:1px solid #292524}`
+    : `html,body{margin:0;padding:0;background:#fff;color:#292524}
+a{color:#4f39f6}
+blockquote{margin:0 0 0 .6em;padding-left:.8em;border-left:3px solid #d6d3d1;color:#79716b}`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><base target="_blank"><style>
 ${colors}
 body{padding:4px 2px;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;word-wrap:break-word;overflow-wrap:anywhere}

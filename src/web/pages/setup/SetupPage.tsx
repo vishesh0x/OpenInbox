@@ -81,7 +81,7 @@ export function SetupPage() {
       <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoMark size={48} />
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight">Welcome to OpenInbox</h1>
+          <h1 className="font-display mt-4 text-3xl font-normal tracking-tight">Welcome to OpenInbox</h1>
           <p className="mt-1.5 max-w-md text-sm text-muted">Your own email on your own domains, running in your Cloudflare account. Setup takes about two minutes.</p>
         </div>
         <ol className="mb-6 flex items-center justify-center gap-2 text-[13px]">
