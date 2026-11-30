@@ -9,14 +9,34 @@ export function Spinner({ className }: { className?: string }) {
   return <LoaderCircle className={cn('h-4 w-4 animate-spin text-muted', className)} />;
 }
 
-// Shown while a page loads. Nothing appears for the first 300ms (a loader that quick is only a
-// flicker); the space is kept so the page does not jump.
+// Shown while a page loads: the page's own shape (title, description, a card of rows) instead of a
+// lone spinner. Nothing appears for the first 300ms, since a loader that quick is only a flicker.
+// The space is kept either way so the page does not jump when the content arrives.
 export function PageSpinner() {
   const show = useDelayedFlag(true, 300);
   return (
-    <div role="status" aria-busy="true" className="flex h-full min-h-48 items-center justify-center">
-      {show && <Spinner className="h-6 w-6" />}
+    <div role="status" aria-busy="true" className="flex min-h-48 flex-col gap-5">
       <span className="sr-only">Loading</span>
+      {show && (
+        <div aria-hidden className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-3.5 w-72 max-w-full" />
+          </div>
+          <Card>
+            {[56, 44, 64, 40, 52, 48].map((w, i) => (
+              <div key={i} className="flex h-14 items-center gap-3 border-b border-border px-5 last:border-b-0">
+                <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-3.5" style={{ width: `${w}%` }} />
+                  <Skeleton className="h-3" style={{ width: `${Math.max(w - 22, 20)}%` }} />
+                </div>
+                <Skeleton className="hidden h-5 w-16 rounded-full sm:block" />
+              </div>
+            ))}
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
@@ -281,7 +301,7 @@ export function Meter({ value, max, tone, className }: { value: number; max: num
 }
 
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <div className={cn('animate-pulse rounded bg-surface-3', className)} style={style} />;
+  return <div className={cn('animate-pulse rounded bg-surface-3 motion-reduce:animate-none', className)} style={style} />;
 }
 
 export function Tabs<T extends string>({ value, onChange, tabs, children }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: ReactNode; count?: number; tone?: Tone }[]; children?: ReactNode }) {
