@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Command, Inbox, Keyboard, LayoutGrid, LogOut, Monitor, Moon, Settings, Sun, UserRound } from 'lucide-react';
+import { Command, Inbox, Keyboard, LayoutGrid, LogOut, Monitor, Moon, Settings, Sun, UserRound, type IconComponent } from '../ui/icons';
 import { useSession } from '../../lib/session';
 import { errorText, post } from '../../lib/api';
 import type { Session } from '../../lib/types';
@@ -57,13 +57,13 @@ export function AppShell() {
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' });
   };
 
-  const nav = (to: string, label: string, Icon: typeof Inbox) => (
+  const nav = (to: string, label: string, Icon: IconComponent) => (
     <NavLink
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex h-7 items-center gap-[7px] rounded-lg px-2.5 text-[13px] font-medium transition-colors [&>svg]:h-[15px] [&>svg]:w-[15px]',
-          isActive ? 'bg-surface-2 text-fg [&>svg]:text-muted' : 'text-muted hover:text-fg',
+          'flex h-7 items-center gap-[7px] rounded-lg px-2.5 text-[13px] font-medium transition-colors [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]',
+          isActive ? 'bg-surface-2 text-fg [&>svg,&>[data-useanimations]]:text-muted' : 'text-muted hover:text-fg',
         )
       }
     >

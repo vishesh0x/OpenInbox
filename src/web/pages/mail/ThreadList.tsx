@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, Archive, CalendarClock, Check, ChevronDown, CircleCheck, Clock, Inbox, LoaderCircle, Mail, MailOpen, Menu as MenuIcon, OctagonAlert, Paperclip, RefreshCw, Search, SearchX, SquarePen, Star, Trash2, X } from 'lucide-react';
+import { AlarmClock, Archive, CalendarClock, Check, ChevronDown, CircleCheck, Clock, Inbox, LoaderCircle, Mail, MailOpen, Menu as MenuIcon, OctagonAlert, Paperclip, RefreshCw, Search, SearchX, SquarePen, Star, Trash2, X, StarToggle } from '../../components/ui/icons';
 import { listDate } from '../../lib/format';
 import { ownAddresses, participantLabel, snoozePresets, VIEW_LABELS } from '../../lib/mail';
 import { cn, storageGet, storageSet } from '../../lib/utils';
@@ -439,7 +439,7 @@ export function ThreadList({
                         act([t.id], t.starred ? 'unstar' : 'star');
                       }}
                     >
-                      <Star className={cn('h-[15px] w-[15px]', t.starred ? 'fill-[oklch(0.78_0.16_78)] text-[oklch(0.78_0.16_78)]' : 'text-transparent group-hover:text-faint')} />
+                      <StarToggle starred={t.starred} className={cn('h-[15px] w-[15px]', !t.starred && 'text-transparent group-hover:text-faint')} />
                     </button>
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-px">

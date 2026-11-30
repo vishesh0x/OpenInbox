@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from './icons';
 import { cn } from '../../lib/utils';
 import { Tooltip } from './tooltip';
 
@@ -16,7 +16,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-[var(--radius-btn)] [&>svg]:h-3.5 [&>svg]:w-3.5',
+  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-[var(--radius-btn)] [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5',
   sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-[var(--radius-btn)]',
   md: 'h-[34px] px-3.5 text-[13px] gap-2 rounded-[var(--radius-btn)]',
   lg: 'h-10 px-4 text-sm gap-2 rounded-[var(--radius-btn)]',
@@ -55,7 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 // Icon-only button. The label is its accessible name and tooltip; `shortcut` shows the key.
 export const IconButton = forwardRef<HTMLButtonElement, ButtonProps & { label: string; shortcut?: string }>(function IconButton({ label, shortcut, className, disabled, ...rest }, ref) {
-  const button = <Button ref={ref} variant="ghost" size="icon" aria-label={label} className={cn('[&>svg]:h-4 [&>svg]:w-4', className)} disabled={disabled} {...rest} />;
+  const button = <Button ref={ref} variant="ghost" size="icon" aria-label={label} className={cn('[&>svg,&>[data-useanimations]]:h-4 [&>svg,&>[data-useanimations]]:w-4', className)} disabled={disabled} {...rest} />;
   // A disabled button gets no pointer events, so the tooltip goes on a wrapper.
   if (disabled)
     return (

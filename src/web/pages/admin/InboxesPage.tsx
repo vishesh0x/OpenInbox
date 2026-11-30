@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, AtSign, ChevronRight, Inbox, Plus, Search, SearchX, Trash2, UsersRound, X } from 'lucide-react';
+import { ArrowLeft, AtSign, ChevronRight, Inbox, Plus, Search, SearchX, Trash2, UsersRound, X } from '../../components/ui/icons';
 import { del, get, patch, post, put, errorText } from '../../lib/api';
 import { num } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
@@ -334,7 +334,7 @@ function InboxDetail({ mailbox, domains }: { mailbox: MailboxAdmin; domains: Dom
                 <div key={a.id} className="flex h-[46px] items-center gap-2.5 border-b border-border pr-3 pl-5 text-[13px]">
                   <AtSign className="h-3.5 w-3.5 text-faint" />
                   <span className="min-w-0 flex-1 truncate font-medium">{a.address}</span>
-                  <IconButton label="Remove alias" onClick={() => run('rm', () => del(`/admin/mailboxes/${mailbox.id}/aliases/${a.id}`).then(refresh), 'Alias removed')} icon={<X />} className="h-7 w-7 [&>svg]:h-3.5 [&>svg]:w-3.5" />
+                  <IconButton label="Remove alias" onClick={() => run('rm', () => del(`/admin/mailboxes/${mailbox.id}/aliases/${a.id}`).then(refresh), 'Alias removed')} icon={<X />} className="h-7 w-7 [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5" />
                 </div>
               ))
             )}
@@ -403,7 +403,7 @@ function InboxDetail({ mailbox, domains }: { mailbox: MailboxAdmin; domains: Dom
                 label="Remove member"
                 onClick={() => saveMembers(mailbox.members.filter((x) => x.userId !== m.userId).map((x) => ({ userId: x.userId, canSend: x.canSend })))}
                 icon={<X />}
-                className="h-7 w-7 [&>svg]:h-3.5 [&>svg]:w-3.5"
+                className="h-7 w-7 [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5"
               />
             </div>
           ))}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from '../../components/ui/icons';
 import { Button } from '../../components/ui/button';
 import { Field, Input } from '../../components/ui/form';
 import { Dialog } from '../../components/ui/overlay';

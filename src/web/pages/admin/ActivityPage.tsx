@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Activity, AtSign, Forward, Globe, HardDrive, Inbox, Key, KeyRound, LogIn, Plug, Rocket, Settings, ShieldCheck, Trash2, UserPlus, UserRound } from 'lucide-react';
+import { Activity, AtSign, Forward, Globe, HardDrive, Inbox, Key, KeyRound, LogIn, Plug, Rocket, Settings, ShieldCheck, Trash2, UserPlus, UserRound } from '../../components/ui/icons';
 import { get } from '../../lib/api';
 import { fullDate, timeAgo } from '../../lib/format';
 import { cn } from '../../lib/utils';
@@ -96,7 +96,7 @@ export function ActivityRow({ entry: r, ip = true, relative }: { entry: Pick<Aud
   return (
     <div className={cn('grid min-h-[50px] items-center gap-3 border-b border-border px-5 py-2 text-[13px] last:border-b-0', ip ? 'grid-cols-[28px_26px_minmax(0,1fr)_auto] md:grid-cols-[28px_26px_minmax(0,1fr)_130px_70px]' : 'grid-cols-[28px_26px_minmax(0,1fr)_auto]')}>
       <Avatar name={r.by ?? 'System'} address={r.by ?? 'system'} size={28} />
-      <span className={cn('grid h-[26px] w-[26px] place-items-center rounded-lg [&>svg]:h-[13px] [&>svg]:w-[13px]', tile.cls)}>{tile.icon}</span>
+      <span className={cn('grid h-[26px] w-[26px] place-items-center rounded-lg [&>svg,&>[data-useanimations]]:h-[13px] [&>svg,&>[data-useanimations]]:w-[13px]', tile.cls)}>{tile.icon}</span>
       <span className="min-w-0 truncate">
         <b className="font-semibold">{r.by ?? 'System'}</b> <span className="text-muted">{actionPhrase(r.action)}</span> {r.target && <span className="font-medium">{r.target}</span>}
       </span>

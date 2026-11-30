@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CircleCheck, CircleX, Cloud, OctagonAlert, RefreshCw, RotateCw, Search, TriangleAlert, Waypoints } from 'lucide-react';
+import { CircleCheck, CircleX, Cloud, OctagonAlert, RefreshCw, RotateCw, Search, TriangleAlert, Waypoints } from '../../components/ui/icons';
 import { get, post } from '../../lib/api';
 import { bytes, fullDate, timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';

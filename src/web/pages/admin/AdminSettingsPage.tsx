@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Ban, Key, Plus, Settings, X } from 'lucide-react';
+import { Ban, Key, Plus, Settings, X } from '../../components/ui/icons';
 import { del, get, patch, post } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
@@ -158,7 +158,7 @@ function ForwardingSettings() {
         <div key={d.address} className={row}>
           <span className="min-w-0 flex-1 truncate">{d.address}</span>
           <StatusPill tone={d.verified ? 'success' : 'warning'}>{d.verified ? 'Verified' : 'Pending'}</StatusPill>
-          <IconButton label="Remove" onClick={() => run('rm', () => del(`/admin/forwarding/${encodeURIComponent(d.address)}`).then(() => q.refetch()))} icon={<X />} className="h-7 w-7 [&>svg]:h-3.5 [&>svg]:w-3.5" />
+          <IconButton label="Remove" onClick={() => run('rm', () => del(`/admin/forwarding/${encodeURIComponent(d.address)}`).then(() => q.refetch()))} icon={<X />} className="h-7 w-7 [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5" />
         </div>
       ))}
       <form

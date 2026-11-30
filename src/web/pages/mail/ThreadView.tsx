@@ -38,7 +38,8 @@ import {
   TriangleAlert,
   UserCheck,
   UserRound,
-} from 'lucide-react';
+  StarToggle,
+} from '../../components/ui/icons';
 import { del, get, post, errorText } from '../../lib/api';
 import { bytes, displayName, formatAddress, fullDate, listDate, timeAgo } from '../../lib/format';
 import { forwardHtml, ownAddresses, quoteHtml, replyFrom, replyRecipients, snoozePresets } from '../../lib/mail';
@@ -68,7 +69,7 @@ export interface ThreadNav {
 }
 
 const sep = <span className="mx-1.5 h-[18px] w-px shrink-0 bg-border" />;
-const mobileIcon = 'h-11 w-11 [&>svg]:h-[19px] [&>svg]:w-[19px]';
+const mobileIcon = 'h-11 w-11 [&>svg,&>[data-useanimations]]:h-[19px] [&>svg,&>[data-useanimations]]:w-[19px]';
 
 function timeHint(at: number): string {
   return new Date(at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
@@ -269,7 +270,7 @@ export function ThreadView({
             {sep}
           </>
         )}
-        <IconButton label={t.starred ? 'Unstar' : 'Star'} shortcut="S" onClick={() => run(t.starred ? 'unstar' : 'star', {}, undefined, false)} icon={<Star className={cn(t.starred && 'fill-[oklch(0.78_0.16_78)] text-[oklch(0.78_0.16_78)]')} />} />
+        <IconButton label={t.starred ? 'Unstar' : 'Star'} shortcut="S" onClick={() => run(t.starred ? 'unstar' : 'star', {}, undefined, false)} icon={<StarToggle starred={t.starred} />} />
       </div>
 
       {/* Mobile toolbar: 44px targets, the rest in More */}
@@ -411,7 +412,7 @@ export function ThreadView({
                       ['forward', 'Forward', <Forward />, 'F'],
                     ] as [ReplyKind, string, ReactNode, string][]
                   ).map(([kind, label, icon, key]) => (
-                    <Button key={kind} icon={icon} onClick={() => startReply(last, kind)} className="px-3 [&>svg]:h-[15px] [&>svg]:w-[15px] [&>svg]:text-muted">
+                    <Button key={kind} icon={icon} onClick={() => startReply(last, kind)} className="px-3 [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px] [&>svg,&>[data-useanimations]]:text-muted">
                       {label}
                       <span aria-hidden className="font-mono text-[11px] font-medium text-faint">
                         {key}
@@ -816,8 +817,8 @@ function MessageItem({
               {m.status}
             </Badge>
           )}
-          {canSend && <IconButton label="Reply" shortcut="R" onClick={() => onReply('reply')} icon={<Reply />} className="h-7 w-7 max-md:hidden [&>svg]:h-[15px] [&>svg]:w-[15px]" />}
-          <Menu className="w-[230px]" trigger={({ onClick }) => <IconButton label="More" onClick={onClick} icon={<Ellipsis />} className="h-7 w-7 [&>svg]:h-[15px] [&>svg]:w-[15px]" />}>
+          {canSend && <IconButton label="Reply" shortcut="R" onClick={() => onReply('reply')} icon={<Reply />} className="h-7 w-7 max-md:hidden [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]" />}
+          <Menu className="w-[230px]" trigger={({ onClick }) => <IconButton label="More" onClick={onClick} icon={<Ellipsis />} className="h-7 w-7 [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]" />}>
             {canSend && (
               <>
                 <MenuItem icon={<Reply />} onClick={() => onReply('reply')} hint="R">

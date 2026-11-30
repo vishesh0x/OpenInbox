@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
-import { AlarmClock, Archive, AtSign, CalendarClock, ChevronDown, FileText, Inbox, Layers, Mails, OctagonAlert, Send, Settings, SquarePen, Star, Trash2, UserCheck, UsersRound, X } from 'lucide-react';
+import { AlarmClock, Archive, AtSign, CalendarClock, ChevronDown, FileText, Inbox, Layers, Mails, OctagonAlert, Send, Settings, SquarePen, Star, Trash2, UserCheck, UsersRound, X, type IconComponent } from '../../components/ui/icons';
 import { cn, storageGet, storageSet } from '../../lib/utils';
 import { useSession } from '../../lib/session';
 import type { Mailbox } from '../../lib/types';
@@ -59,7 +59,7 @@ function Group({
         title={title}
         className="group flex h-10 w-full shrink-0 items-center gap-2 rounded-md px-1.5 text-left transition-colors hover:bg-surface-2 md:h-8"
       >
-        <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm [&>svg]:h-3 [&>svg]:w-3', tone === 'primary' ? 'bg-primary-soft text-primary-text' : 'bg-surface-3 text-muted')}>{icon}</span>
+        <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm [&>svg,&>[data-useanimations]]:h-3 [&>svg,&>[data-useanimations]]:w-3', tone === 'primary' ? 'bg-primary-soft text-primary-text' : 'bg-surface-3 text-muted')}>{icon}</span>
         <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-fg md:text-[12.5px]">{title}</span>
         {badge}
         {!open && !!unread && (
@@ -99,7 +99,7 @@ export function MailSidebar({
   const totalDrafts = mailboxes.reduce((n, m) => n + (m.unread.drafts ?? 0), 0);
   const multi = mailboxes.length > 1;
 
-  const item = (mailbox: string, v: string, label: string, Icon: typeof Inbox, opts: { count?: number; strong?: boolean } = {}) => {
+  const item = (mailbox: string, v: string, label: string, Icon: IconComponent, opts: { count?: number; strong?: boolean } = {}) => {
     const active = current === mailbox && view === v;
     const strong = opts.strong && !!opts.count;
     return (

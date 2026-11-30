@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, AtSign, ChevronRight, CircleCheck, Clock, Copy, Crown, KeyRound, Minus, Search, SearchX, ShieldCheck, ShieldOff, UserPlus, UsersRound } from 'lucide-react';
+import { ArrowLeft, AtSign, ChevronRight, CircleCheck, Clock, Copy, Crown, KeyRound, Minus, Search, SearchX, ShieldCheck, ShieldOff, UserPlus, UsersRound } from '../../components/ui/icons';
 import { del, get, patch, post, put, errorText } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
@@ -396,7 +396,7 @@ function UserDetail({ user, users }: { user: UserSummary; users: UserSummary[] }
 function SecurityRow({ icon, label, value, tone, children }: { icon: ReactNode; label: string; value: string; tone?: 'success' | 'danger'; children?: ReactNode }) {
   return (
     <div className="flex min-h-[52px] items-center gap-3 border-b border-border py-2 pr-3 pl-5 text-[13px] last:border-b-0">
-      <span className="text-faint [&>svg]:h-[15px] [&>svg]:w-[15px]">{icon}</span>
+      <span className="text-faint [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]">{icon}</span>
       <div className="min-w-0 flex-1 leading-snug">
         <div className="text-xs text-faint">{label}</div>
         <div className={cn('truncate font-medium', tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : 'text-fg')}>{value}</div>

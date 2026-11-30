@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ImageOff } from 'lucide-react';
+import { ImageOff } from '../../components/ui/icons';
 import { frameDocument, sanitizeMail } from '../../lib/sanitize';
 import { useIsDark } from '../../lib/theme';
 import { cn } from '../../lib/utils';

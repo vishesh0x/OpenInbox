@@ -27,7 +27,7 @@ import {
   Trash2,
   Underline,
   X,
-} from 'lucide-react';
+} from '../../components/ui/icons';
 import { api, del, errorText, post, put } from '../../lib/api';
 import { bytes } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -163,7 +163,7 @@ function fileIcon(name: string) {
   return <File className="h-3.5 w-3.5 shrink-0 text-muted" />;
 }
 
-const small = 'h-[26px] w-[26px] [&>svg]:h-3.5 [&>svg]:w-3.5';
+const small = 'h-[26px] w-[26px] [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5';
 
 export function Composer({
   initial,
@@ -377,7 +377,7 @@ export function Composer({
   };
 
   const inline = variant === 'inline';
-  const tight = inline ? 'h-7 w-7 [&>svg]:h-[15px] [&>svg]:w-[15px]' : undefined;
+  const tight = inline ? 'h-7 w-7 [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]' : undefined;
   const linkHandler = () => {
     setLinkUrl(editor?.getAttributes('link').href ?? '');
     setLinkOpen(true);

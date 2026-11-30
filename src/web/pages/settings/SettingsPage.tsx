@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { CalendarClock, Download, Forward, Funnel, MonitorSmartphone, Palette, PenLine, ShieldCheck, Tag, UserRound } from 'lucide-react';
+import { CalendarClock, Download, Forward, Funnel, MonitorSmartphone, Palette, PenLine, ShieldCheck, Tag, UserRound, type IconComponent } from '../../components/ui/icons';
 import { cn } from '../../lib/utils';
 import { AppearanceSettings, DevicesSettings, ProfileSettings, SecuritySettings } from './AccountSettings';
 import { MAIL_SECTIONS, MailboxSettings, type MailSection } from './MailboxSettings';
@@ -11,7 +11,7 @@ const ACCOUNT = [
   { to: 'devices', label: 'Devices', Icon: MonitorSmartphone, element: <DevicesSettings /> },
 ];
 
-const MAIL_ICONS: Record<MailSection, typeof UserRound> = {
+const MAIL_ICONS: Record<MailSection, IconComponent> = {
   signature: PenLine,
   'auto-reply': CalendarClock,
   forwarding: Forward,
@@ -23,14 +23,14 @@ const MAIL_ICONS: Record<MailSection, typeof UserRound> = {
 export default function SettingsPage() {
   // Mail sections keep the chosen inbox (?inbox=) when switching between them.
   const { search } = useLocation();
-  const link = (to: string, label: string, Icon: typeof UserRound, keep = '') => (
+  const link = (to: string, label: string, Icon: IconComponent, keep = '') => (
     <NavLink
       key={to}
       to={`/settings/${to}${keep}`}
       className={({ isActive }) =>
         cn(
           'flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13px] whitespace-nowrap transition-colors',
-          isActive ? 'bg-primary-soft font-semibold text-primary-text [&>svg]:text-primary-text' : 'text-muted hover:bg-surface-2 hover:text-fg [&>svg]:text-faint',
+          isActive ? 'bg-primary-soft font-semibold text-primary-text [&>svg,&>[data-useanimations]]:text-primary-text' : 'text-muted hover:bg-surface-2 hover:text-fg [&>svg,&>[data-useanimations]]:text-faint',
         )
       }
     >

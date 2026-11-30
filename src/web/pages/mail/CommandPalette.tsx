@@ -26,7 +26,7 @@ import {
   UserRound,
   UsersRound,
   Waypoints,
-} from 'lucide-react';
+} from '../../components/ui/icons';
 import { useIsAdmin } from '../../lib/session';
 import { cn } from '../../lib/utils';
 import { Kbd } from '../../components/ui/misc';
@@ -169,7 +169,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   onClick={() => choose(i)}
                   className={cn('flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[13.5px]', on ? 'bg-primary-soft text-primary-text' : 'text-fg')}
                 >
-                  <span className={cn('flex [&>svg]:h-4 [&>svg]:w-4', on ? 'text-primary-text' : 'text-faint')}>{i.icon}</span>
+                  <span className={cn('flex [&>svg,&>[data-useanimations]]:h-4 [&>svg,&>[data-useanimations]]:w-4', on ? 'text-primary-text' : 'text-faint')}>{i.icon}</span>
                   <span className="min-w-0 flex-1 truncate">{i.label}</span>
                   {i.keys && (
                     <span className="flex gap-1">

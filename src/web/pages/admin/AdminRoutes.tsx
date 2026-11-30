@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router';
-import { Activity, Globe, Inbox, LayoutGrid, Plug, Settings, UsersRound, Waypoints } from 'lucide-react';
+import { Activity, Globe, Inbox, LayoutGrid, Plug, Settings, UsersRound, Waypoints } from '../../components/ui/icons';
 import { useSession } from '../../lib/session';
 import { cn } from '../../lib/utils';
 import { useOverview } from './data';
@@ -42,7 +42,7 @@ function AdminLayout() {
               className={({ isActive }) =>
                 cn(
                   'flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors',
-                  isActive ? 'bg-primary-soft font-semibold text-primary-text [&>svg]:text-primary-text' : 'text-muted hover:bg-surface-2 hover:text-fg [&>svg]:text-faint',
+                  isActive ? 'bg-primary-soft font-semibold text-primary-text [&>svg,&>[data-useanimations]]:text-primary-text' : 'text-muted hover:bg-surface-2 hover:text-fg [&>svg,&>[data-useanimations]]:text-faint',
                 )
               }
             >

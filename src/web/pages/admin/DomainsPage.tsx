@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, CircleCheck, CircleDashed, CircleX, Ellipsis, ExternalLink, Globe, ImageUp, ListChecks, LoaderCircle, Lock, Plus, RefreshCw, RotateCw, Trash2, TriangleAlert, Wrench, X } from 'lucide-react';
+import { Check, CircleCheck, CircleDashed, CircleX, Ellipsis, ExternalLink, Globe, ImageUp, ListChecks, LoaderCircle, Lock, Plus, RefreshCw, RotateCw, Trash2, TriangleAlert, Wrench, X } from '../../components/ui/icons';
 import { del, get, patch, post, put, errorText } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
@@ -75,7 +75,7 @@ function StepList({ steps, running }: { steps: DomainSetupStep[]; running?: bool
         return (
           <div key={s.id} className="relative flex gap-3 pb-3.5 last:pb-0">
             {i < steps.length - 1 && <span className="absolute top-[24px] bottom-0.5 left-[10.5px] w-px bg-border" />}
-            <span className={cn('relative grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full [&>svg]:h-[13px] [&>svg]:w-[13px]', tile)}>
+            <span className={cn('relative grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full [&>svg,&>[data-useanimations]]:h-[13px] [&>svg,&>[data-useanimations]]:w-[13px]', tile)}>
               {state === 'done' ? <Check /> : state === 'err' ? <X /> : state === 'run' ? <LoaderCircle className="animate-spin" /> : <CircleDashed />}
             </span>
             <div className="min-w-0 flex-1 pt-px leading-snug">
@@ -91,7 +91,7 @@ function StepList({ steps, running }: { steps: DomainSetupStep[]; running?: bool
 
 function Status({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <span className="flex items-center gap-[5px] whitespace-nowrap [&>svg]:h-[13px] [&>svg]:w-[13px]">
+    <span className="flex items-center gap-[5px] whitespace-nowrap [&>svg,&>[data-useanimations]]:h-[13px] [&>svg,&>[data-useanimations]]:w-[13px]">
       {icon}
       {children}
     </span>

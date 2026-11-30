@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Check, CircleCheck, CircleX, Copy, Info, LoaderCircle, RotateCw, TriangleAlert } from 'lucide-react';
+import { Check, CircleCheck, CircleX, Copy, Info, LoaderCircle, RotateCw, TriangleAlert } from './icons';
 import { cn, copyText } from '../../lib/utils';
 import { hue, initials } from '../../lib/format';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
@@ -49,7 +49,7 @@ export function CardHeader({ title, description, action, icon }: { title: ReactN
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
       <div className="flex min-w-0 items-center gap-3">
-        {icon && <div className="shrink-0 text-faint [&>svg]:h-4 [&>svg]:w-4">{icon}</div>}
+        {icon && <div className="shrink-0 text-faint [&>svg,&>[data-useanimations]]:h-4 [&>svg,&>[data-useanimations]]:w-4">{icon}</div>}
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-fg">{title}</h3>
           {description && <p className="text-[12.5px] text-muted text-pretty">{description}</p>}
@@ -73,7 +73,7 @@ const dots: Record<Tone, string> = { neutral: 'bg-faint', primary: 'bg-primary',
 // Tag-shaped badge; `pill` makes it round, for statuses.
 export function Badge({ tone = 'neutral', pill, children, className }: { tone?: Tone; pill?: boolean; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex h-[22px] items-center gap-1.5 px-2 text-xs font-medium whitespace-nowrap [&>svg]:h-3 [&>svg]:w-3', pill ? 'rounded-full' : 'rounded-md', tones[tone], className)}>
+    <span className={cn('inline-flex h-[22px] items-center gap-1.5 px-2 text-xs font-medium whitespace-nowrap [&>svg,&>[data-useanimations]]:h-3 [&>svg,&>[data-useanimations]]:w-3', pill ? 'rounded-full' : 'rounded-md', tones[tone], className)}>
       {children}
     </span>
   );
@@ -114,7 +114,7 @@ export function Alert({ tone = 'neutral', title, children, action }: { tone?: To
 export function IconTile({ tone = 'neutral', size = 46, children, className }: { tone?: Tone; size?: number; children: ReactNode; className?: string }) {
   return (
     <div
-      className={cn('grid shrink-0 place-items-center [&>svg]:h-[45%] [&>svg]:w-[45%]', tones[tone], className)}
+      className={cn('grid shrink-0 place-items-center [&>svg,&>[data-useanimations]]:h-[45%] [&>svg,&>[data-useanimations]]:w-[45%]', tones[tone], className)}
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.28) }}
     >
       {children}
@@ -167,7 +167,7 @@ export function EmptyState({
     return (
       <div role={role} className="animate-empty-in flex items-center gap-3 px-4 py-3">
         {icon && (
-          <div aria-hidden className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl [&>svg]:h-[22px] [&>svg]:w-[22px]', tones[tone])}>
+          <div aria-hidden className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl [&>svg,&>[data-useanimations]]:h-[22px] [&>svg,&>[data-useanimations]]:w-[22px]', tones[tone])}>
             {icon}
           </div>
         )}
@@ -179,7 +179,7 @@ export function EmptyState({
   return (
     <div role={role} className="animate-empty-in flex flex-col items-center justify-center px-8 py-12 text-center">
       {icon && (
-        <div aria-hidden className={cn('mb-3.5 grid h-12 w-12 place-items-center rounded-2xl [&>svg]:h-[22px] [&>svg]:w-[22px]', tones[tone])}>
+        <div aria-hidden className={cn('mb-3.5 grid h-12 w-12 place-items-center rounded-2xl [&>svg,&>[data-useanimations]]:h-[22px] [&>svg,&>[data-useanimations]]:w-[22px]', tones[tone])}>
           {icon}
         </div>
       )}

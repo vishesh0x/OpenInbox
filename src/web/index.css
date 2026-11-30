@@ -345,3 +345,27 @@ output {
   font-weight: var(--display-weight, 400);
   letter-spacing: var(--display-tracking, normal);
 }
+
+/* Animated icons (react-useanimations, see components/ui/icons.tsx). */
+@layer base {
+  /* A size for icons nothing else sizes; any size class or parent rule wins (zero specificity). */
+  :where([data-useanimations]) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  /* A button, link or row that holds an animated icon is the hover target, not only the small icon:
+     the icon's invisible overlay covers its host, so the whole control triggers the animation. The
+     host is positioned for that unless a class already positions it. */
+  :where(button, a, label, summary, [role='menuitem'], [role='menuitemcheckbox'], [role='tab'], [role='radio']):where(:has([data-ua-reach])) {
+    position: relative;
+  }
+  :where(button, a, label, summary, [role='menuitem'], [role='menuitemcheckbox'], [role='tab'], [role='radio']) [data-ua-reach]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+/* The gaps some icons cut into themselves (a slash, a check in a box) take the surface behind them. */
+:root {
+  --ua-knockout: var(--surface);
+}

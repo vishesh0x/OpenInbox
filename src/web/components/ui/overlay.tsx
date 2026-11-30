@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, CircleCheck, CircleX, Info, LoaderCircle, X } from 'lucide-react';
+import { Check, CircleCheck, CircleX, Info, LoaderCircle, X } from './icons';
 import { cn } from '../../lib/utils';
 import { useAnchoredPlacement } from '../../lib/place';
 import { Button } from './button';
@@ -229,7 +229,7 @@ export function MenuItem({
         danger ? 'text-danger hover:bg-danger-soft' : 'text-fg hover:bg-surface-2',
       )}
     >
-      {icon && <span className={cn('flex [&>svg]:h-[15px] [&>svg]:w-[15px]', danger ? 'text-danger' : 'text-muted')}>{icon}</span>}
+      {icon && <span className={cn('flex [&>svg,&>[data-useanimations]]:h-[15px] [&>svg,&>[data-useanimations]]:w-[15px]', danger ? 'text-danger' : 'text-muted')}>{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {hint && <span className={cn('text-faint tabular-nums', short ? 'font-mono text-[11px] font-medium' : 'text-xs')}>{hint}</span>}
       {checked && <Check className="h-3.5 w-3.5 text-primary-text" />}
@@ -277,7 +277,12 @@ function ToastItem({ toast: t, dismiss }: { toast: Toast; dismiss: (id: number) 
         t.tone === 'error' ? 'border-danger/35' : 'border-border',
       )}
     >
-      <Icon className={cn('h-[15px] w-[15px] shrink-0', t.tone === 'success' ? 'text-success' : t.tone === 'error' ? 'text-danger' : t.tone === 'pending' ? 'animate-spin text-muted' : 'text-primary-text')} />
+      {t.tone === 'success' ? (
+        // The check plays once as the toast appears (not under reduced motion).
+        <CircleCheck playOnMount className="h-[15px] w-[15px] shrink-0 text-success" />
+      ) : (
+        <Icon className={cn('h-[15px] w-[15px] shrink-0', t.tone === 'error' ? 'text-danger' : t.tone === 'pending' ? 'text-muted' : 'text-primary-text')} />
+      )}
       <div className="min-w-0 flex-1 font-medium">{t.message}</div>
       {t.action && (
         <button

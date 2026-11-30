@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { CircleAlert, CornerDownLeft, X } from 'lucide-react';
+import { CircleAlert, CornerDownLeft, X } from '../../components/ui/icons';
 import { get } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
 import { cn } from '../../lib/utils';

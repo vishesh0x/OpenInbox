@@ -24,7 +24,7 @@ import {
   UserPlus,
   UsersRound,
   X,
-} from 'lucide-react';
+} from '../../components/ui/icons';
 import { get } from '../../lib/api';
 import { bytes, num, timeAgo } from '../../lib/format';
 import type { CloudflareUsage, Overview } from '../../lib/types';
@@ -291,7 +291,7 @@ function Checklist({ items, onHide }: { items: Overview['checklist']; onHide?: (
 function Tile({ icon, label, value, sub, spark, color, bad, to }: { icon: ReactNode; label: string; value: number; sub?: string; spark?: number[]; color?: string; bad?: boolean; to?: string }) {
   const body = (
     <>
-      <div className="flex items-center gap-[7px] text-[12.5px] text-muted [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:text-faint">
+      <div className="flex items-center gap-[7px] text-[12.5px] text-muted [&>svg,&>[data-useanimations]]:h-3.5 [&>svg,&>[data-useanimations]]:w-3.5 [&>svg,&>[data-useanimations]]:text-faint">
         {icon}
         {label}
       </div>

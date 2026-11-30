@@ -1,5 +1,5 @@
 import { forwardRef, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { Check, Eye, EyeOff, Minus } from 'lucide-react';
+import { Check, Eye, EyeOff, Minus } from './icons';
 import { cn } from '../../lib/utils';
 
 const control =
