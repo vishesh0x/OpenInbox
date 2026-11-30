@@ -6,12 +6,14 @@ import { del, get, patch, post, errorText } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction } from '../../lib/hooks';
 import { useRefreshSession, useUser } from '../../lib/session';
-import { useTheme } from '../../lib/theme';
+import { useTheme, useDesigns } from '../../lib/theme';
 import { storageGet, storageSet } from '../../lib/utils';
 import { Button } from '../../components/ui/button';
 import { Field, Input, PasswordInput, SegmentedControl, Switch } from '../../components/ui/form';
 import { Alert, Badge, Card, CardHeader, CopyButton, PageHeader } from '../../components/ui/misc';
 import { Dialog } from '../../components/ui/overlay';
+import { DesignPicker } from '../../components/DesignPicker';
+import { DARK_DESIGNS, LIGHT_DESIGNS } from '../../lib/designs';
 import { PasswordStrength } from '../../components/PasswordStrength';
 import { APP_NAME } from '../../../shared/constants';
 
@@ -80,6 +82,7 @@ function Profile() {
 
 function Appearance() {
   const [theme, setTheme] = useTheme();
+  const designs = useDesigns();
   const [notify, setNotify] = useState(storageGet('oi.notify', false));
   const toggleNotify = async (on: boolean) => {
     if (on && 'Notification' in window && Notification.permission !== 'granted') {
@@ -102,6 +105,29 @@ function Appearance() {
               { value: 'dark', label: <span className="flex items-center gap-1.5"><Moon className="h-3.5 w-3.5" />Dark</span> },
               { value: 'system', label: <span className="flex items-center gap-1.5"><Monitor className="h-3.5 w-3.5" />System</span> },
             ]}
+          />
+        </Field>
+        {/* Each mode has its own design. Picking one switches to that mode so the change is visible. */}
+        <Field label="Light design" hint="Used in light mode.">
+          <DesignPicker
+            label="Light design"
+            designs={LIGHT_DESIGNS}
+            value={designs.light}
+            onChange={(id) => {
+              designs.setLight(id);
+              setTheme('light');
+            }}
+          />
+        </Field>
+        <Field label="Dark design" hint="Used in dark mode.">
+          <DesignPicker
+            label="Dark design"
+            designs={DARK_DESIGNS}
+            value={designs.dark}
+            onChange={(id) => {
+              designs.setDark(id);
+              setTheme('dark');
+            }}
           />
         </Field>
         <div className="flex items-center justify-between gap-4">

@@ -3,7 +3,7 @@ import { Check, Eye, EyeOff, Minus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const control =
-  'w-full rounded-lg border border-border bg-surface px-3 text-[13px] text-fg placeholder:text-faint transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-[var(--ring)] disabled:opacity-60 disabled:bg-surface-2';
+  'w-full rounded-[var(--radius-input)] border border-border bg-surface px-3 text-[13px] text-fg placeholder:text-faint transition-colors focus:border-primary focus:outline-none focus:ring-3 focus:ring-[var(--ring)] disabled:opacity-60 disabled:bg-surface-2';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cn(control, 'h-9', className)} {...rest} />;
@@ -28,7 +28,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HT
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...rest }, ref) {
-  return <textarea ref={ref} className={cn(control, 'min-h-24 py-2', className)} {...rest} />;
+  // A multi-line field never becomes a pill: its radius follows the input radius up to 12px.
+  return <textarea ref={ref} className={cn(control, 'min-h-24 py-2', className)} {...rest} style={{ borderRadius: 'min(var(--radius-input), 12px)', ...rest.style }} />;
 });
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...rest }, ref) {
@@ -88,7 +89,7 @@ export function AddressInput({
   autoFocus?: boolean;
 }) {
   return (
-    <div className="flex h-9 overflow-hidden rounded-lg border border-border bg-surface text-[13px] transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-[var(--ring)]">
+    <div className="flex h-9 overflow-hidden rounded-[var(--radius-input)] border border-border bg-surface text-[13px] transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-[var(--ring)]">
       <input id={id} value={local} onChange={(e) => onLocal(e.target.value.trim())} placeholder={placeholder} autoFocus={autoFocus} className="min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-faint" />
       <select
         value={domainId ?? ''}

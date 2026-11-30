@@ -7,6 +7,7 @@ import { initTheme } from './lib/theme';
 import { ToastProvider } from './components/ui/overlay';
 import { App } from './App';
 import './index.css';
+import './designs.css';
 
 initTheme();
 

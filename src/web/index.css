@@ -23,11 +23,11 @@
   --primary-fg: #ffffff;
   /* Primary as text on soft backgrounds (active nav, links). */
   --primary-text: #4f39f6;
-  --danger: #d92d20;
+  --danger: #c4261a;
   --danger-soft: #fdeceb;
   --success: #137a3f;
   --success-soft: #e6f5ec;
-  --warning: #b25a06;
+  --warning: #9a4d05;
   --warning-soft: #fdf3e2;
   --ring: rgb(97 95 255 / 0.42);
   --scrim: rgb(41 37 36 / 0.28);
@@ -36,6 +36,9 @@
   --shadow: 0 1px 2px rgb(41 37 36 / 0.04);
   --shadow-lg: 0 20px 25px -5px rgb(41 37 36 / 0.1), 0 8px 10px -6px rgb(41 37 36 / 0.1);
   color-scheme: light;
+  /* Buttons and inputs read their own radius so a design can make them pills (see designs.css). */
+  --radius-btn: 8px;
+  --radius-input: 8px;
 }
 
 .dark {
@@ -335,4 +338,10 @@ output {
   .rounded-full {
     corner-shape: round;
   }
+}
+
+/* Display type (the serif page titles): a design may set its weight and tracking. */
+.font-display {
+  font-weight: var(--display-weight, 400);
+  letter-spacing: var(--display-tracking, normal);
 }
