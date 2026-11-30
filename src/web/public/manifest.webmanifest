@@ -1,6 +1,6 @@
 {
-  "name": "OpenInbox",
-  "short_name": "OpenInbox",
+  "name": "VR Mail",
+  "short_name": "VR Mail",
   "description": "Your own email, on your own domains.",
   "start_url": "/mail",
   "scope": "/",

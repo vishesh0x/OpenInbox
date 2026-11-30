@@ -13,6 +13,7 @@ import { Field, Input, PasswordInput, SegmentedControl, Switch } from '../../com
 import { Alert, Badge, Card, CardHeader, CopyButton, PageHeader } from '../../components/ui/misc';
 import { Dialog } from '../../components/ui/overlay';
 import { PasswordStrength } from '../../components/PasswordStrength';
+import { APP_NAME } from '../../../shared/constants';
 
 // Each section is its own page in the settings sidebar.
 export function ProfileSettings() {
@@ -108,7 +109,7 @@ function Appearance() {
             <div className="flex items-center gap-2 text-sm font-medium">
               <Bell className="h-4 w-4" /> Desktop notifications
             </div>
-            <div className="text-xs text-muted">Notify about new inbox mail while OpenInbox is open in a background tab (this browser only).</div>
+            <div className="text-xs text-muted">Notify about new inbox mail while {APP_NAME} is open in a background tab (this browser only).</div>
           </div>
           <Switch checked={notify} onChange={toggleNotify} label="Desktop notifications" />
         </div>

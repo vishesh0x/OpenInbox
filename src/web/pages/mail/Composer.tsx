@@ -40,6 +40,7 @@ import { Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, useToast } from '../.
 import { Tooltip } from '../../components/ui/tooltip';
 import { RecipientInput } from './RecipientInput';
 import { PickTimeDialog } from './PickTimeDialog';
+import { APP_NAME } from '../../../shared/constants';
 
 export interface ComposeAttachment {
   key: string;
@@ -512,7 +513,7 @@ export function Composer({
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
         title="Send later"
-        description="Sent within a minute of the chosen time, even with OpenInbox closed."
+        description={`Sent within a minute of the chosen time, even with ${APP_NAME} closed.`}
         confirmLabel="Schedule send"
         onPick={(at) => send(at)}
       />

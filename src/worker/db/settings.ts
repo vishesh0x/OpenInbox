@@ -2,6 +2,7 @@
 // (every API request, every inbound message) don't re-read them.
 import { DEFAULT_SETTINGS, type RemoteImagesPolicy, type SenderLogosPolicy, type SpamPolicy } from '../../shared/constants';
 import { all, run } from './db';
+import { APP_NAME } from '../../shared/constants';
 
 export interface AppSettings {
   setupCompletedAt: number | null;
@@ -51,7 +52,7 @@ const NUMERIC = new Set<keyof AppSettings>(['setupCompletedAt', 'keyGeneratedAt'
 
 const DEFAULTS: AppSettings = {
   setupCompletedAt: null,
-  instanceName: 'OpenInbox',
+  instanceName: APP_NAME,
   appUrl: null,
   cfAccountId: null,
   cfAccountName: null,

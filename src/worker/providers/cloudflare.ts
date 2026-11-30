@@ -15,6 +15,7 @@ import {
   type ProviderAdapter,
   type SendResult,
 } from './types';
+import { APP_NAME } from '../../shared/constants';
 
 // Nothing is stored per provider: the token and the account id come from the instance settings.
 export type CloudflareConfig = Record<string, never>;
@@ -75,7 +76,7 @@ export class CloudflareAdapter implements ProviderAdapter {
     const settings = await loadSettings(this.env.DB);
     const token = await cfToken(this.env, settings);
     if (!token) throw new ProviderError('Connect a Cloudflare API token first (Integrations > Cloudflare).');
-    if (!settings.cfAccountId) throw new ProviderError('OpenInbox does not know your Cloudflare account yet. Finish setup first.');
+    if (!settings.cfAccountId) throw new ProviderError(`${APP_NAME} does not know your Cloudflare account yet. Finish setup first.`);
     return { cf: new Cloudflare(token, this.env.CF_API_BASE || DEFAULT_CF_API), accountId: settings.cfAccountId };
   }
 

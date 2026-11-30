@@ -11,6 +11,7 @@ import { CommandPalette, KeyCombo, SHORTCUTS } from '../../pages/mail/CommandPal
 import { LogoMark } from '../Logo';
 import { Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, useToast } from '../ui/overlay';
 import { Avatar, Kbd } from '../ui/misc';
+import { APP_NAME } from '../../../shared/constants';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -61,7 +62,7 @@ export function AppShell() {
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex h-7 items-center gap-[7px] rounded-[7px] px-2.5 text-[13px] font-medium transition-colors [&>svg]:h-[15px] [&>svg]:w-[15px]',
+          'flex h-7 items-center gap-[7px] rounded-lg px-2.5 text-[13px] font-medium transition-colors [&>svg]:h-[15px] [&>svg]:w-[15px]',
           isActive ? 'bg-surface-2 text-fg [&>svg]:text-muted' : 'text-muted hover:text-fg',
         )
       }
@@ -82,7 +83,7 @@ export function AppShell() {
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-bg pr-3 pl-3.5 sm:gap-5">
         <NavLink to="/" className="flex items-center gap-[9px] md:w-[230px]">
           <LogoMark size={22} />
-          <span className="hidden truncate text-sm font-semibold tracking-[-0.01em] md:inline">{session?.instanceName ?? 'OpenInbox'}</span>
+          <span className="hidden truncate text-sm font-semibold tracking-[-0.01em] md:inline">{session?.instanceName ?? APP_NAME}</span>
         </NavLink>
         <nav className="flex items-center gap-0.5">
           {nav('/mail', 'Mail', Inbox)}
@@ -134,7 +135,7 @@ export function AppShell() {
           <MenuItem icon={<LogOut />} onClick={signOut}>
             Sign out
           </MenuItem>
-          <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">OpenInbox {session?.version}</div>
+          <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">{APP_NAME} {session?.version}</div>
         </Menu>
       </header>
       <main className="min-h-0 flex-1">

@@ -136,9 +136,9 @@ function AutoReply({ box }: { box: Mailbox }) {
         icon={<CalendarClock className="h-5 w-5" />}
         title="Send an automatic reply"
         description={reply.enabled ? 'On. Save to apply your changes.' : 'Off'}
-        action={<Switch checked={reply.enabled} onChange={(v) => setS({ ...s, autoReply: { ...reply, enabled: v } })} disabled={!box.canSend} label="Auto-reply" />}
       />
       <div className="space-y-4 p-5">
+        <Checkbox label="Send an automatic reply" checked={reply.enabled} onChange={(v) => setS({ ...s, autoReply: { ...reply, enabled: v } })} disabled={!box.canSend} />
         <Field label="Subject" hint="Leave empty to use “Re: <their subject>”.">
           <Input value={reply.subject} onChange={(e) => setS({ ...s, autoReply: { ...reply, subject: e.target.value } })} />
         </Field>
@@ -293,7 +293,7 @@ function Filters({ box }: { box: Mailbox }) {
     <Card>
       <CardHeader icon={<Funnel className="h-5 w-5" />} title="Rules" action={<Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ conditions: { match: 'all' }, actions: {}, enabled: true, name: '' })}>New filter</Button>} />
       <div className="divide-y divide-border">
-        {q.data?.length === 0 && <div className="px-5 py-4 text-[13px] text-muted">No filters yet.</div>}
+        {q.data?.length === 0 && <EmptyState size="row" title="No filters yet" />}
         {q.data?.map((f) => (
           <div key={f.id} className="flex items-center gap-3 px-5 py-3">
             <Switch checked={f.enabled} onChange={(v) => run('t', () => put(`/filters/${f.id}`, { ...f, enabled: v }).then(() => q.refetch()))} />

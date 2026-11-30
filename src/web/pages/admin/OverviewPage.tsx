@@ -30,11 +30,12 @@ import { bytes, num, timeAgo } from '../../lib/format';
 import type { CloudflareUsage, Overview } from '../../lib/types';
 import { PROVIDER_INFO } from '../../../shared/constants';
 import { BarChart, Gauge, Sparkline } from '../../components/charts';
-import { Card, CardHeader, EmptyState, IconTile, Meter, PageHeader, PageSpinner, Skeleton, StatusDot } from '../../components/ui/misc';
+import { Card, CardHeader, EmptyState, IconTile, Meter, PageHeader, LoadFailed, PageSpinner, Skeleton, StatusDot } from '../../components/ui/misc';
 import { Button } from '../../components/ui/button';
 import { cn, storageGet, storageSet } from '../../lib/utils';
 import { ActivityRow } from './ActivityPage';
 import { useOverview } from './data';
+import { APP_NAME } from '../../../shared/constants';
 
 export function OverviewPage() {
   const [params, setParams] = useSearchParams();
@@ -44,6 +45,7 @@ export function OverviewPage() {
   const [checklistHidden, setChecklistHidden] = useState(() => storageGet('oi.checklist.hidden', false));
   const o = overview.data;
   if (overview.isLoading) return <PageSpinner />;
+  if (overview.isError) return <LoadFailed what="the overview" error={overview.error} onRetry={() => overview.refetch()} />;
   if (!o)
     return (
       <Card>
@@ -99,10 +101,10 @@ export function OverviewPage() {
       )}
 
       {o.update.available && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-primary/20 bg-primary-soft py-2.5 pr-3 pl-3.5 text-[13px] text-primary-text">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary-soft py-2.5 pr-3 pl-3.5 text-[13px] text-primary-text">
           <ArrowUpRight className="h-[15px] w-[15px] shrink-0" />
           <span className="min-w-0 flex-1 text-pretty">
-            <b className="font-semibold">OpenInbox {o.update.latest} is available.</b> You're on {o.update.current}. Run the "Sync upstream" GitHub Action in your repository to update; Cloudflare redeploys automatically.
+            <b className="font-semibold">{APP_NAME} {o.update.latest} is available.</b> You're on {o.update.current}. Run the "Sync upstream" GitHub Action in your repository to update; Cloudflare redeploys automatically.
           </span>
           {o.update.url && (
             <a href={o.update.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
@@ -176,7 +178,7 @@ export function OverviewPage() {
                 ] as const
               ).map(([l, c]) => (
                 <span key={l} className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-[2px]" style={{ background: c }} />
+                  <span className="h-2 w-2 rounded-sm" style={{ background: c }} />
                   {l}
                 </span>
               ))}
@@ -209,7 +211,7 @@ export function OverviewPage() {
             }
           />
           {o.domains.length === 0 ? (
-            <div className="px-5 py-6 text-[13px] text-muted">No domains yet.</div>
+            <EmptyState size="row" title="No domains yet" action={<Link to="/admin/domains" className="text-[13px] font-medium text-primary-text hover:underline">Add a domain</Link>} />
           ) : (
             o.domains.map((d) => (
               <div key={d.id} className="flex items-center gap-2.5 border-b border-border px-5 py-3 text-[13px] last:border-b-0">
@@ -401,7 +403,7 @@ function Limits({ overview: o, usage, loading, refresh, refreshing }: { overview
           </>
         ) : usage?.available ? (
           <>
-            {usage.workerRequests && <LimitRow label="Worker requests" used={usage.workerRequests.used} limit={usage.workerRequests.limit} sub={usage.workerRequests.thisApp != null ? `${num(usage.workerRequests.thisApp)} by OpenInbox · Cloudflare free plan` : 'Cloudflare free plan'} />}
+            {usage.workerRequests && <LimitRow label="Worker requests" used={usage.workerRequests.used} limit={usage.workerRequests.limit} sub={usage.workerRequests.thisApp != null ? `${num(usage.workerRequests.thisApp)} by ${APP_NAME} · Cloudflare free plan` : 'Cloudflare free plan'} />}
             {usage.d1RowsRead && <LimitRow label="D1 rows read" used={usage.d1RowsRead.used} limit={usage.d1RowsRead.limit} sub="Cloudflare free plan" />}
             {usage.d1RowsWritten && <LimitRow label="D1 rows written" used={usage.d1RowsWritten.used} limit={usage.d1RowsWritten.limit} sub="Cloudflare free plan" />}
           </>

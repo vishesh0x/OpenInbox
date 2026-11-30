@@ -16,11 +16,11 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-[7px] [&>svg]:h-3.5 [&>svg]:w-3.5',
+  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-lg [&>svg]:h-3.5 [&>svg]:w-3.5',
   sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
   md: 'h-[34px] px-3.5 text-[13px] gap-2 rounded-lg',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-[9px]',
-  icon: 'h-[30px] w-[30px] rounded-[7px] justify-center',
+  lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  icon: 'h-[30px] w-[30px] rounded-lg justify-center',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

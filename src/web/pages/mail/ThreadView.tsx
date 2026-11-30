@@ -195,7 +195,7 @@ export function ThreadView({
           <IconButton label="Snooze" onClick={onClick} icon={<AlarmClock />} className={mobileIcon} />
         ) : (
           <Tooltip content="Snooze">
-            <button type="button" onClick={onClick} aria-label="Snooze" className={cn('flex h-[30px] items-center gap-[3px] rounded-[7px] px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
+            <button type="button" onClick={onClick} aria-label="Snooze" className={cn('flex h-[30px] items-center gap-[3px] rounded-lg px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
               <AlarmClock className="h-4 w-4" />
               <ChevronDown className="h-3 w-3 text-faint" />
             </button>
@@ -246,7 +246,7 @@ export function ThreadView({
             align="start"
             trigger={({ onClick, open }) => (
               <Tooltip content="Labels">
-                <button type="button" onClick={onClick} aria-label="Labels" className={cn('flex h-[30px] items-center gap-[3px] rounded-[7px] px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
+                <button type="button" onClick={onClick} aria-label="Labels" className={cn('flex h-[30px] items-center gap-[3px] rounded-lg px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
                   <Tag className="h-4 w-4" />
                   <ChevronDown className="h-3 w-3 text-faint" />
                 </button>
@@ -385,7 +385,7 @@ export function ThreadView({
                   title: 'Draft',
                 })
               }
-              className="flex h-[42px] w-full items-center gap-2.5 rounded-[10px] border border-dashed border-[color-mix(in_oklch,var(--danger)_45%,transparent)] bg-[color-mix(in_oklch,var(--danger-soft)_60%,transparent)] px-4 text-left text-[13px] transition-colors hover:bg-danger-soft"
+              className="flex h-[42px] w-full items-center gap-2.5 rounded-xl border border-dashed border-[color-mix(in_oklch,var(--danger)_45%,transparent)] bg-[color-mix(in_oklch,var(--danger-soft)_60%,transparent)] px-4 text-left text-[13px] transition-colors hover:bg-danger-soft"
             >
               <Pencil className="h-3.5 w-3.5 text-danger" />
               <span className="font-semibold text-danger">Draft</span>
@@ -472,7 +472,7 @@ function AssignMenu({ assignedTo, mailboxId, onAssign, mobile }: { assignedTo: n
         if (mobile) return <IconButton label="Assign" onClick={click} icon={<UserCheck className={cn(assignedTo && 'text-primary-text')} />} className={mobileIcon} />;
         return assignedTo ? (
           <Tooltip content="Assign">
-            <button type="button" onClick={click} className="ml-0.5 flex h-[30px] items-center gap-1.5 rounded-[7px] bg-primary-soft pr-2 pl-1.5 text-[12.5px] font-medium text-primary-text">
+            <button type="button" onClick={click} className="ml-0.5 flex h-[30px] items-center gap-1.5 rounded-lg bg-primary-soft pr-2 pl-1.5 text-[12.5px] font-medium text-primary-text">
               <UserCheck className="h-[15px] w-[15px]" />
               {assignee ?? 'Assigned'}
               <ChevronDown className="h-3 w-3 opacity-70" />
@@ -480,7 +480,7 @@ function AssignMenu({ assignedTo, mailboxId, onAssign, mobile }: { assignedTo: n
           </Tooltip>
         ) : (
           <Tooltip content="Assign">
-            <button type="button" onClick={click} aria-label="Assign" className={cn('flex h-[30px] items-center gap-[3px] rounded-[7px] px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
+            <button type="button" onClick={click} aria-label="Assign" className={cn('flex h-[30px] items-center gap-[3px] rounded-lg px-1.5 text-muted hover:bg-surface-2 hover:text-fg', open && 'bg-surface-2 text-fg')}>
               <UserRound className="h-4 w-4" />
               <ChevronDown className="h-3 w-3 text-faint" />
             </button>
@@ -632,8 +632,8 @@ function AttachmentChip({ a }: { a: Attachment }) {
   const name = a.filename || 'attachment';
   if (!a.stored)
     return (
-      <span className="flex h-[46px] max-w-full items-center gap-2.5 rounded-[10px] border border-dashed border-border-strong pr-3.5 pl-1.5 text-muted max-md:w-full" title="Not stored: attachments are off (text-only mode)">
-        <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[7px] bg-surface-2 text-faint">
+      <span className="flex h-[46px] max-w-full items-center gap-2.5 rounded-xl border border-dashed border-border-strong pr-3.5 pl-1.5 text-muted max-md:w-full" title="Not stored: attachments are off (text-only mode)">
+        <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg bg-surface-2 text-faint">
           <Icon className="h-4 w-4" />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
@@ -645,10 +645,10 @@ function AttachmentChip({ a }: { a: Attachment }) {
   return (
     <a
       href={`/api/attachments/${a.id}`}
-      className="group flex h-[46px] max-w-full items-center gap-2.5 rounded-[10px] border border-border bg-surface pr-3.5 pl-1.5 transition-shadow hover:border-primary hover:ring-3 hover:ring-primary-soft max-md:w-full md:max-w-72"
+      className="group flex h-[46px] max-w-full items-center gap-2.5 rounded-xl border border-border bg-surface pr-3.5 pl-1.5 transition-shadow hover:border-primary hover:ring-3 hover:ring-primary-soft max-md:w-full md:max-w-72"
       title={`Download ${name}`}
     >
-      <span className={cn('grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[7px]', cls)}>
+      <span className={cn('grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg', cls)}>
         <Icon className="h-4 w-4" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col leading-tight">

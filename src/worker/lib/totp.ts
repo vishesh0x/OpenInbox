@@ -1,5 +1,6 @@
 // RFC 6238 TOTP (SHA-1, 6 digits, 30 s), compatible with every authenticator app.
 import { randomBytes, sha256Hex } from './crypto';
+import { APP_NAME } from '../../shared/constants';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -68,7 +69,7 @@ export async function verifyTotp(secret: string, code: string, time = Date.now()
   return (await matchTotpStep(secret, code, time)) !== null;
 }
 
-export function otpauthUri(secret: string, account: string, issuer = 'OpenInbox'): string {
+export function otpauthUri(secret: string, account: string, issuer = APP_NAME): string {
   const label = encodeURIComponent(`${issuer}:${account}`);
   return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }

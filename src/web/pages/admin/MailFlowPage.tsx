@@ -6,7 +6,8 @@ import { bytes, fullDate, timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 import { Button } from '../../components/ui/button';
-import { Alert, Card, EmptyState, PageHeader, PageSpinner, Tabs, type Tone } from '../../components/ui/misc';
+import { Alert, Card, EmptyState, PageHeader, LoadFailed, PageSpinner, Tabs, type Tone } from '../../components/ui/misc';
+import { APP_NAME } from '../../../shared/constants';
 
 interface InboundEntry {
   id: number;
@@ -89,13 +90,13 @@ export function MailFlowPage() {
         ]}
       >
         {tab !== 'failures' && (
-          <div className="flex h-[30px] w-full items-center gap-2 rounded-[7px] border border-border bg-surface px-2.5 focus-within:border-primary sm:w-60">
+          <div className="flex h-[30px] w-full items-center gap-2 rounded-lg border border-border bg-surface px-2.5 focus-within:border-primary sm:w-60">
             <Search className="h-3.5 w-3.5 text-faint" />
             <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by address or subject" aria-label="Filter by address or subject" className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-faint" />
           </div>
         )}
         {tab === 'inbound' && (
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Outcome" className="select-chevron h-[30px] rounded-[7px] border border-border bg-surface pr-8 pl-2.5 text-[12.5px] text-muted outline-none">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Outcome" className="select-chevron h-[30px] rounded-lg border border-border bg-surface pr-8 pl-2.5 text-[12.5px] text-muted outline-none">
             <option value="">All outcomes</option>
             {['delivered', 'spam', 'rejected', 'duplicate', 'unparsed'].map((s) => (
               <option key={s} value={s}>
@@ -119,6 +120,7 @@ function InboundLog({ status, filter }: { status: string; filter: string }) {
   const q = filter.trim().toLowerCase();
   const rows = useMemo(() => (log.data ?? []).filter((e) => matches(q, e.from, e.to, e.subject)), [log.data, q]);
   if (log.isLoading) return <PageSpinner />;
+  if (log.isError) return <LoadFailed what="the mail log" error={log.error} onRetry={() => log.refetch()} />;
   if (!log.data?.length)
     return (
       <Card>
@@ -164,13 +166,14 @@ function CloudflareLog({ filter }: { filter: string }) {
   const log = useQuery({ queryKey: ['admin', 'mailflow', 'cf'], queryFn: () => get<{ available: boolean; reason?: string; events: CfEvent[] }>('/admin/mailflow/cloudflare') });
   const q = filter.trim().toLowerCase();
   if (log.isLoading) return <PageSpinner />;
+  if (log.isError) return <LoadFailed what="Cloudflare’s mail log" error={log.error} onRetry={() => log.refetch()} />;
   if (!log.data?.available) return <Alert tone="warning">{log.data?.reason ?? 'Unavailable.'}</Alert>;
   const rows = log.data.events.filter((e) => matches(q, e.from, e.to, e.subject));
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-2 text-[12.5px] text-muted">
         <Cloud className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span className="flex-1 text-pretty">Cloudflare's own log for the last 24 hours, including mail it rejected before OpenInbox saw it. "dropped" is normal: OpenInbox stores the mail instead of forwarding it.</span>
+        <span className="flex-1 text-pretty">Cloudflare's own log for the last 24 hours, including mail it rejected before {APP_NAME} saw it. "dropped" is normal: {APP_NAME} stores the mail instead of forwarding it.</span>
         <Button size="xs" variant="ghost" icon={<RefreshCw className={cn(log.isFetching && 'animate-spin')} />} onClick={() => log.refetch()}>
           Refresh
         </Button>
@@ -235,7 +238,7 @@ function Failures({ data, loading }: { data?: Failure[]; loading: boolean }) {
     <Card className="overflow-hidden">
       {data.map((f) => (
         <div key={f.id} className="flex flex-wrap items-start gap-3 border-b border-border px-5 py-3.5 last:border-b-0">
-          <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-[7px]', f.kind === 'failed' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning')}>
+          <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-lg', f.kind === 'failed' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning')}>
             {f.kind === 'failed' ? <CircleX className="h-3.5 w-3.5" /> : <OctagonAlert className="h-3.5 w-3.5" />}
           </span>
           <div className="min-w-60 flex-1">

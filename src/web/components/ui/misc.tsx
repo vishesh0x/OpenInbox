@@ -1,16 +1,22 @@
-import { useState, type ReactNode } from 'react';
-import { Check, CircleCheck, CircleX, Copy, Info, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Check, CircleCheck, CircleX, Copy, Info, LoaderCircle, RotateCw, TriangleAlert } from 'lucide-react';
 import { cn, copyText } from '../../lib/utils';
 import { hue, initials } from '../../lib/format';
+import { useDelayedFlag } from '../../lib/useDelayedFlag';
+import { Button } from './button';
 
 export function Spinner({ className }: { className?: string }) {
   return <LoaderCircle className={cn('h-4 w-4 animate-spin text-muted', className)} />;
 }
 
+// Shown while a page loads. Nothing appears for the first 300ms (a loader that quick is only a
+// flicker); the space is kept so the page does not jump.
 export function PageSpinner() {
+  const show = useDelayedFlag(true, 300);
   return (
-    <div className="flex h-full min-h-48 items-center justify-center">
-      <Spinner className="h-6 w-6" />
+    <div role="status" aria-busy="true" className="flex h-full min-h-48 items-center justify-center">
+      {show && <Spinner className="h-6 w-6" />}
+      <span className="sr-only">Loading</span>
     </div>
   );
 }
@@ -73,7 +79,7 @@ export function Alert({ tone = 'neutral', title, children, action }: { tone?: To
   const Icon = tone === 'success' ? CircleCheck : tone === 'danger' ? CircleX : tone === 'warning' ? TriangleAlert : Info;
   const border = { neutral: 'border-border', primary: 'border-primary/20', success: 'border-success/20', warning: 'border-warning/25', danger: 'border-danger/25' }[tone];
   return (
-    <div className={cn('flex gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[13px]', tones[tone], border)}>
+    <div className={cn('flex gap-2.5 rounded-xl border px-3.5 py-2.5 text-[13px]', tones[tone], border)}>
       <Icon className="mt-0.5 h-[15px] w-[15px] shrink-0" />
       <div className="min-w-0 flex-1 text-pretty">
         {title && <div className="font-semibold">{title}</div>}
@@ -96,11 +102,64 @@ export function IconTile({ tone = 'neutral', size = 46, children, className }: {
   );
 }
 
-export function EmptyState({ icon, title, children, action, tone = 'neutral' }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode; tone?: Tone }) {
+export type EmptySize = 'page' | 'card' | 'row' | 'menu';
+
+// What to show where there is nothing to show. Pick the size by the space it fills:
+//   page: a page or large panel (picture, title, description, actions, centred);
+//   card: a card or sidebar panel (small tile, title, an action at the end);
+//   row:  one part of a list (a line of text, an optional action);
+//   menu: a menu or picker (one muted line).
+// `live` announces the text politely, for results that change as someone types.
+export function EmptyState({
+  icon,
+  title,
+  children,
+  action,
+  tone = 'neutral',
+  size = 'page',
+  live,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+  tone?: Tone;
+  size?: EmptySize;
+  live?: boolean;
+}) {
+  const role = live ? 'status' : undefined;
+  if (size === 'menu') {
+    return (
+      <div role={role} className="px-3 py-2 text-[13px] text-muted">
+        {title}
+      </div>
+    );
+  }
+  if (size === 'row') {
+    return (
+      <div role={role} className="flex min-h-10 items-center gap-3 px-5 py-2.5 text-[13px] text-muted">
+        <span className="min-w-0 flex-1 text-pretty">{title}</span>
+        {action}
+      </div>
+    );
+  }
+  if (size === 'card') {
+    return (
+      <div role={role} className="animate-empty-in flex items-center gap-3 px-4 py-3">
+        {icon && (
+          <div aria-hidden className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl [&>svg]:h-[22px] [&>svg]:w-[22px]', tones[tone])}>
+            {icon}
+          </div>
+        )}
+        <div className="min-w-0 flex-1 text-[13.5px] font-medium text-fg text-pretty">{title}</div>
+        {action}
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-col items-center justify-center px-8 py-12 text-center">
+    <div role={role} className="animate-empty-in flex flex-col items-center justify-center px-8 py-12 text-center">
       {icon && (
-        <div className={cn('mb-3.5 grid h-12 w-12 place-items-center rounded-[14px] [&>svg]:h-[22px] [&>svg]:w-[22px]', tones[tone])}>
+        <div aria-hidden className={cn('mb-3.5 grid h-12 w-12 place-items-center rounded-2xl [&>svg]:h-[22px] [&>svg]:w-[22px]', tones[tone])}>
           {icon}
         </div>
       )}
@@ -108,6 +167,36 @@ export function EmptyState({ icon, title, children, action, tone = 'neutral' }: 
       {children && <div className="mt-1 max-w-xs text-[13px] text-muted text-pretty">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
+  );
+}
+
+// Shown in place of content that could not be loaded. It says what failed and that nothing was
+// lost, never what the server or network returned (that goes to the console). Try again turns its
+// own icon while it retries.
+export function LoadFailed({ what, onRetry, error, size = 'page' }: { what: string; onRetry: () => unknown; error?: unknown; size?: EmptySize }) {
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (error) console.error(`Could not load ${what}`, error);
+  }, [error, what]);
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const retry = (
+    <Button
+      size="sm"
+      variant="secondary"
+      disabled={retrying}
+      icon={<RotateCw className={cn('h-3.5 w-3.5', retrying && 'animate-spin')} />}
+      onClick={() => {
+        setRetrying(true);
+        void Promise.resolve(onRetry()).finally(() => setRetrying(false));
+      }}
+    >
+      Try again
+    </Button>
+  );
+  return (
+    <EmptyState icon={<TriangleAlert />} tone="warning" size={size} title={`Couldn’t load ${what}`} action={retry} live>
+      {offline ? 'You’re offline. This will load when the connection is back.' : 'The connection dropped or the server didn’t answer. Nothing was lost.'}
+    </EmptyState>
   );
 }
 
@@ -165,7 +254,7 @@ export function CopyButton({ text, label = 'Copy', className }: { text: string; 
     <button
       type="button"
       className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors',
+        'inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-colors',
         done ? 'bg-success-soft text-success' : 'text-muted hover:bg-surface-2 hover:text-fg',
         className,
       )}

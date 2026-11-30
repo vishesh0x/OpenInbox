@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, AtSign, ChevronRight, CircleCheck, Clock, Copy, Crown, KeyRound, Minus, Search, ShieldCheck, ShieldOff, UserPlus, UsersRound } from 'lucide-react';
+import { ArrowLeft, AtSign, ChevronRight, CircleCheck, Clock, Copy, Crown, KeyRound, Minus, Search, SearchX, ShieldCheck, ShieldOff, UserPlus, UsersRound } from 'lucide-react';
 import { del, get, patch, post, put, errorText } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
@@ -10,7 +10,7 @@ import { cn, copyText } from '../../lib/utils';
 import type { DomainInfo, MailboxAdmin, UserSummary } from '../../lib/types';
 import { Button } from '../../components/ui/button';
 import { AddressInput, ChoiceCards, Field, Input, SegmentedControl, Select, Switch, Tick } from '../../components/ui/form';
-import { Alert, Avatar, Badge, Card, CardHeader, CopyButton, EmptyState, PageHeader, PageSpinner } from '../../components/ui/misc';
+import { Alert, Avatar, Badge, Card, CardHeader, CopyButton, EmptyState, PageHeader, LoadFailed, PageSpinner } from '../../components/ui/misc';
 import { ConfirmDialog, Dialog, useToast } from '../../components/ui/overlay';
 
 const grid = 'grid grid-cols-[minmax(0,1fr)_20px] items-center gap-4 px-5 md:grid-cols-[minmax(0,2.2fr)_90px_minmax(0,1.5fr)_80px_minmax(0,1fr)_20px]';
@@ -66,6 +66,8 @@ export function UsersPage() {
   }, [params, setParams]);
 
   if (users.isLoading) return <PageSpinner />;
+
+  if (users.isError) return <LoadFailed what="users" error={users.error} onRetry={() => users.refetch()} />;
   const counts = {
     all: list.length,
     admins: list.filter((u) => u.role !== 'member').length,
@@ -152,7 +154,27 @@ export function UsersPage() {
                 <ChevronRight className="h-[15px] w-[15px] text-faint" />
               </button>
             ))}
-            {!shown.length && <div className="px-5 py-8 text-center text-[13px] text-muted">No users match.</div>}
+            {!shown.length && (
+              <EmptyState
+                live
+                icon={<SearchX />}
+                title={filter.trim() ? `No users match “${filter.trim()}”` : 'No users with this role'}
+                action={
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setFilter('');
+                      setRole('all');
+                    }}
+                  >
+                    {filter.trim() ? 'Clear search' : 'Clear filters'}
+                  </Button>
+                }
+              >
+                {filter.trim() ? 'Check the spelling, or search by email instead.' : 'Show everyone to see all users.'}
+              </EmptyState>
+            )}
           </Card>
         </>
       )}
@@ -177,6 +199,7 @@ export function UserDetailPage() {
   const users = useUsers();
   const user = users.data?.find((u) => u.id === Number(id));
   if (users.isLoading) return <PageSpinner />;
+  if (users.isError) return <LoadFailed what="this user" error={users.error} onRetry={() => users.refetch()} />;
   if (!user)
     return (
       <Card>
@@ -271,8 +294,10 @@ function UserDetail({ user, users }: { user: UserSummary; users: UserSummary[] }
             <CardHeader title="Inbox access" description="The inboxes this person can read. Turn off “Can send” for read-only access. Admins don't see inboxes they aren't members of." />
             {mailboxes.isLoading ? (
               <div className="px-5 py-5 text-[13px] text-muted">Loading inboxes…</div>
+            ) : mailboxes.isError ? (
+              <LoadFailed size="row" what="inboxes" error={mailboxes.error} onRetry={() => mailboxes.refetch()} />
             ) : !mailboxes.data?.length ? (
-              <div className="px-5 py-5 text-[13px] text-muted">No inboxes yet.</div>
+              <EmptyState size="row" title="No inboxes yet" />
             ) : (
               mailboxes.data.map((m) => {
                 const member = m.members.find((x) => x.userId === user.id);
@@ -411,7 +436,7 @@ function SecretDialog({ secret, onClose }: { secret: { name: string; email: stri
         </>
       }
     >
-      <div className="overflow-hidden rounded-[10px] border border-border text-[13px]">
+      <div className="overflow-hidden rounded-xl border border-border text-[13px]">
         {rows.map(([k, v, mono]) => (
           <div key={k} className="flex min-h-11 items-center gap-2.5 border-b border-border py-1.5 pr-2 pl-3.5 last:border-b-0">
             <span className="w-[84px] shrink-0 text-[12.5px] text-faint">{k}</span>
@@ -482,10 +507,15 @@ function CreateUserDialog({ onClose, onCreated }: { onClose: () => void; onCreat
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
           </Field>
           <Field label="Role" id="role">
-            <Select id="role" value={role} onChange={(e) => setRole(e.target.value as 'member' | 'admin')}>
-              <option value="member">Member</option>
-              <option value="admin">Admin</option>
-            </Select>
+            <SegmentedControl
+              label="Role"
+              value={role}
+              onChange={setRole}
+              options={[
+                { value: 'member', label: 'Member' },
+                { value: 'admin', label: 'Admin' },
+              ]}
+            />
           </Field>
         </div>
         <p className="-mt-2 text-xs text-muted">{role === 'admin' ? 'Admins manage domains, providers, inboxes and users.' : 'Members use their inboxes and nothing else.'}</p>

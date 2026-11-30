@@ -13,6 +13,7 @@ import { useMailboxes, useMailSync, useThreadActions, useThreads, useViewAction,
 import { useToast } from '../../components/ui/overlay';
 import { Kbd, PageSpinner } from '../../components/ui/misc';
 import type { ThreadSummary } from '../../lib/types';
+import { APP_NAME } from '../../../shared/constants';
 
 const BULK_VERBS: Partial<Record<Action, string>> = {
   archive: 'Archiving',
@@ -76,6 +77,22 @@ function MailApp() {
   const [composers, setComposers] = useState<ComposeState[]>([]);
   const [replyRequest, setReplyRequest] = useState<{ kind: 'reply' | 'replyAll' | 'forward'; nonce: number } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // The floating composers are a fixed bar at the bottom. Their height is published so menus and
+  // toasts keep clear of them (see lib/place.ts).
+  const composerBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = composerBar.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty('--overlay-bottom', `${el.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--overlay-bottom');
+    };
+  }, []);
   const pending = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const gPressed = useRef(false);
 
@@ -380,9 +397,9 @@ function MailApp() {
   // The browser tab shows the unread count.
   useEffect(() => {
     const unread = (mailboxes ?? []).reduce((n, m) => n + (m.unread.inbox ?? 0), 0);
-    document.title = unread ? `(${unread}) Inbox · OpenInbox` : 'OpenInbox';
+    document.title = unread ? `(${unread}) Inbox · ${APP_NAME}` : APP_NAME;
     return () => {
-      document.title = 'OpenInbox';
+      document.title = APP_NAME;
     };
   }, [mailboxes]);
 
@@ -448,7 +465,7 @@ function MailApp() {
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center pb-10 text-center">
-            <div className="mb-[18px] grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-border bg-surface text-faint shadow-card">
+            <div className="mb-[18px] grid h-[52px] w-[52px] place-items-center rounded-2xl border border-border bg-surface text-faint shadow-card">
               <Inbox className="h-[22px] w-[22px]" />
             </div>
             <div className="text-[15px] font-semibold">Select a conversation</div>
@@ -459,7 +476,7 @@ function MailApp() {
         )}
       </section>
 
-      <div className="pointer-events-none fixed right-0 bottom-0 z-30 flex items-end gap-3 px-2 sm:right-6">
+      <div ref={composerBar} className="pointer-events-none fixed right-0 bottom-0 z-30 flex items-end gap-3 px-2 sm:right-6">
         {composers.map((c) => (
           <Composer key={c.key} initial={c} mailboxes={mailboxes} variant="floating" onClose={() => setComposers((cs) => cs.filter((x) => x.key !== c.key))} onSend={onSend} />
         ))}

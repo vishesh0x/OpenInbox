@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Check, Eye, EyeOff, Minus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -119,7 +119,7 @@ export function ChoiceCards<T extends string>({ value, onChange, options }: { va
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={cn('flex gap-2.5 rounded-[10px] border px-3.5 py-3 text-left transition-colors', on ? 'border-primary bg-primary-soft' : 'border-border hover:bg-surface-2')}
+            className={cn('flex gap-2.5 rounded-xl border px-3.5 py-3 text-left transition-colors', on ? 'border-primary bg-primary-soft' : 'border-border hover:bg-surface-2')}
           >
             <span className={cn('mt-0.5 h-4 w-4 shrink-0 rounded-full', on ? 'border-[5px] border-primary' : 'border-[1.5px] border-border-strong')} />
             <span className="min-w-0">
@@ -159,7 +159,7 @@ export function Tick({
         onChange(!checked);
       }}
       className={cn(
-        'grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[4px] border-[1.5px] text-primary-fg transition-colors',
+        'grid h-[15px] w-[15px] shrink-0 place-items-center rounded-sm border-[1.5px] text-primary-fg transition-colors',
         on ? 'border-primary bg-primary' : 'border-border-strong bg-surface hover:border-faint',
         className,
       )}
@@ -209,19 +209,50 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 }
 
 // `count` shows as a small number after the label, as in filter tabs.
-export function SegmentedControl<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: ReactNode; count?: number }[]; onChange: (v: T) => void }) {
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: ReactNode; count?: number }[];
+  onChange: (v: T) => void;
+  label?: string;
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // One radio group: the picked option is the tab stop and the arrow keys move the pick.
+  const move = (i: number, step: number) => {
+    const next = (i + step + options.length) % options.length;
+    onChange(options[next].value);
+    refs.current[next]?.focus();
+  };
   return (
-    <div className="inline-flex shrink-0 items-center rounded-lg bg-surface-2 p-0.5">
-      {options.map((o) => {
+    <div role="radiogroup" aria-label={label} className="inline-flex shrink-0 items-center rounded-xl bg-surface-2 p-1">
+      {options.map((o, i) => {
         const on = value === o.value;
         return (
           <button
             key={o.value}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
             type="button"
-            aria-pressed={on}
+            role="radio"
+            aria-checked={on}
+            tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                move(i, 1);
+              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                move(i, -1);
+              }
+            }}
             className={cn(
-              'inline-flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
+              'inline-flex h-[26px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
               on ? 'bg-surface text-fg shadow-card' : 'text-muted hover:text-fg',
             )}
           >

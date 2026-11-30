@@ -1,15 +1,15 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, AtSign, ChevronRight, Inbox, Plus, Search, Trash2, UsersRound, X } from 'lucide-react';
+import { ArrowLeft, AtSign, ChevronRight, Inbox, Plus, Search, SearchX, Trash2, UsersRound, X } from 'lucide-react';
 import { del, get, patch, post, put, errorText } from '../../lib/api';
 import { num } from '../../lib/format';
 import { useAction, useInvalidate } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 import type { DomainInfo, MailboxAdmin, UserSummary } from '../../lib/types';
 import { Button, IconButton } from '../../components/ui/button';
-import { AddressInput, ChoiceCards, Field, Input, SegmentedControl, Switch, Tick } from '../../components/ui/form';
-import { Alert, Avatar, Card, CardHeader, EmptyState, PageHeader, PageSpinner } from '../../components/ui/misc';
+import { AddressInput, ChoiceCards, Field, Input, SegmentedControl, Tick } from '../../components/ui/form';
+import { Alert, Avatar, Card, CardHeader, EmptyState, PageHeader, LoadFailed, PageSpinner } from '../../components/ui/misc';
 import { Dialog } from '../../components/ui/overlay';
 
 const KIND_OPTIONS = [
@@ -62,6 +62,7 @@ export function InboxesPage() {
     return list.filter((m) => (kind === 'all' || m.kind === kind) && (!q || m.address.includes(q) || m.displayName.toLowerCase().includes(q) || m.aliases.some((a) => a.address.includes(q))));
   }, [list, filter, kind]);
   if (mailboxes.isLoading) return <PageSpinner />;
+  if (mailboxes.isError) return <LoadFailed what="inboxes" error={mailboxes.error} onRetry={() => mailboxes.refetch()} />;
   const counts = { all: list.length, personal: list.filter((m) => m.kind === 'personal').length, shared: list.filter((m) => m.kind === 'shared').length };
 
   return (
@@ -114,7 +115,7 @@ export function InboxesPage() {
                   <div className="min-w-0 leading-snug">
                     <div className="flex items-center gap-1.5 truncate font-semibold">
                       {m.address}
-                      {m.isCatchAll && <span className="rounded-[5px] bg-surface-3 px-1.5 py-px text-[11px] font-medium text-muted">Catch-all</span>}
+                      {m.isCatchAll && <span className="rounded-sm bg-surface-3 px-1.5 py-px text-[11px] font-medium text-muted">Catch-all</span>}
                     </div>
                     <div className="truncate text-[12.5px] text-muted">{m.displayName || 'No display name'}</div>
                   </div>
@@ -130,7 +131,27 @@ export function InboxesPage() {
                 <ChevronRight className="h-[15px] w-[15px] text-faint" />
               </button>
             ))}
-            {!shown.length && <div className="px-5 py-8 text-center text-[13px] text-muted">No inboxes match.</div>}
+            {!shown.length && (
+              <EmptyState
+                live
+                icon={<SearchX />}
+                title={filter.trim() ? `No inboxes match “${filter.trim()}”` : 'No inboxes of this kind'}
+                action={
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setFilter('');
+                      setKind('all');
+                    }}
+                  >
+                    {filter.trim() ? 'Clear search' : 'Clear filters'}
+                  </Button>
+                }
+              >
+                {filter.trim() ? 'Check the spelling, or search by address instead.' : 'Show all inboxes to see every one.'}
+              </EmptyState>
+            )}
           </Card>
         </>
       )}
@@ -166,7 +187,7 @@ function MembersEditor({ value, onChange }: { value: { userId: number; canSend: 
             {m && (
               <span className="flex shrink-0 items-center gap-2 text-xs text-muted" onClick={(e) => e.stopPropagation()}>
                 Can send
-                <Switch checked={m.canSend} onChange={(c) => onChange(value.map((x) => (x.userId === u.id ? { ...x, canSend: c } : x)))} label="Can send" />
+                <Tick checked={m.canSend} onChange={(c) => onChange(value.map((x) => (x.userId === u.id ? { ...x, canSend: c } : x)))} label="Can send" />
               </span>
             )}
           </div>
@@ -245,6 +266,7 @@ export function InboxDetailPage() {
   const domains = useDomains();
   const mailbox = mailboxes.data?.find((m) => m.id === Number(id));
   if (mailboxes.isLoading) return <PageSpinner />;
+  if (mailboxes.isError) return <LoadFailed what="this inbox" error={mailboxes.error} onRetry={() => mailboxes.refetch()} />;
   if (!mailbox)
     return (
       <Card>

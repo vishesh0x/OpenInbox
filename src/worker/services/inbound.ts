@@ -25,6 +25,7 @@ import { counterStmt, dailyStatStmt, inboundLogStmt, logInbound } from './stats'
 import { bumpState, type AutoReply } from './mailboxes';
 import { maybeAutoReply } from './autoreply';
 import { noteSenderStmt, senderDomain } from './sender-logos';
+import { APP_NAME } from '../../shared/constants';
 
 export interface Recipient {
   mailboxId: number;
@@ -475,7 +476,7 @@ async function storeUnparsed(c: Context, o: IngestOptions, size: number, rawKey:
   const threadId = newId();
   const messageId = newId();
   const subject = '(Message could not be read yet)';
-  const snippet = rawStore ? 'OpenInbox will retry reading this message automatically.' : 'This message could not be read and was too large to keep.';
+  const snippet = rawStore ? `${APP_NAME} will retry reading this message automatically.` : 'This message could not be read and was too large to keep.';
   await db.batch([
     db
       .prepare(

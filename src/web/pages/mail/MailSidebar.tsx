@@ -7,6 +7,7 @@ import type { Mailbox } from '../../lib/types';
 import { LogoMark } from '../../components/Logo';
 import { Avatar } from '../../components/ui/misc';
 import { labelDot } from './labels';
+import { APP_NAME } from '../../../shared/constants';
 
 const FOLDERS = [
   { view: 'inbox', label: 'Inbox', Icon: Inbox },
@@ -58,7 +59,7 @@ function Group({
         title={title}
         className="group flex h-10 w-full shrink-0 items-center gap-2 rounded-md px-1.5 text-left transition-colors hover:bg-surface-2 md:h-8"
       >
-        <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-[6px] [&>svg]:h-3 [&>svg]:w-3', tone === 'primary' ? 'bg-primary-soft text-primary-text' : 'bg-surface-3 text-muted')}>{icon}</span>
+        <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm [&>svg]:h-3 [&>svg]:w-3', tone === 'primary' ? 'bg-primary-soft text-primary-text' : 'bg-surface-3 text-muted')}>{icon}</span>
         <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-fg md:text-[12.5px]">{title}</span>
         {badge}
         {!open && !!unread && (
@@ -151,7 +152,7 @@ export function MailSidebar({
       {onClose && (
         <div className="flex items-center gap-2.5 px-4 pt-3 pb-2 md:hidden">
           <LogoMark size={24} />
-          <span className="flex-1 truncate text-[15px] font-semibold">{session?.instanceName ?? 'OpenInbox'}</span>
+          <span className="flex-1 truncate text-[15px] font-semibold">{session?.instanceName ?? APP_NAME}</span>
           <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-surface-2" aria-label="Close menu">
             <X className="h-[18px] w-[18px]" />
           </button>
@@ -161,7 +162,7 @@ export function MailSidebar({
         <button
           type="button"
           onClick={onCompose}
-          className="flex h-11 w-full items-center gap-[9px] rounded-[10px] bg-primary pr-2.5 pl-3 text-[15px] font-medium text-primary-fg shadow-[var(--shadow),inset_0_1px_0_rgb(255_255_255/0.12)] transition-colors hover:bg-primary-hover md:h-[38px] md:rounded-[9px] md:text-sm"
+          className="flex h-11 w-full items-center gap-[9px] rounded-xl bg-primary pr-2.5 pl-3 text-[15px] font-medium text-primary-fg shadow-[var(--shadow),inset_0_1px_0_rgb(255_255_255/0.12)] transition-colors hover:bg-primary-hover md:h-[38px] md:rounded-lg md:text-sm"
         >
           <SquarePen className="h-4 w-4" />
           <span className="flex-1 text-left">Compose</span>
@@ -185,7 +186,7 @@ export function MailSidebar({
                   open={!collapsed[key]}
                   onToggle={() => toggle(key)}
                   unread={m.unread.inbox}
-                  badge={m.kind === 'shared' ? <span className="shrink-0 rounded-[5px] bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-faint">Shared</span> : undefined}
+                  badge={m.kind === 'shared' ? <span className="shrink-0 rounded-sm bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-faint">Shared</span> : undefined}
                 >
                   {folders(m, key)}
                 </Group>

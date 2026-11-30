@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from 'react-dom';
 import { Check, CircleCheck, CircleX, Info, LoaderCircle, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useAnchoredPlacement } from '../../lib/place';
 import { Button } from './button';
 import { IconTile, type Tone } from './misc';
 
@@ -32,8 +33,10 @@ export function Dialog({
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     if (!open) return;
+    setScrolled(false);
     const previous = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
       const focusable = panel.current?.querySelector<HTMLElement>('input, textarea, select, button[data-autofocus], [autofocus]');
@@ -55,10 +58,10 @@ export function Dialog({
   if (!open) return null;
   const width = { sm: 'max-w-[420px]', md: 'max-w-[520px]', lg: 'max-w-2xl', xl: 'max-w-4xl' }[size];
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-scrim animate-fade-in">
-      <div className="flex min-h-full items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" className={cn('w-full overflow-hidden rounded-[14px] border border-border bg-surface shadow-pop outline-none animate-pop-in', width)}>
-          <div className={cn('flex items-start gap-4', icon ? 'px-[22px] pt-[22px]' : 'pt-5 pr-4 pl-[22px]')}>
+    <div className="fixed inset-0 z-50 overflow-hidden bg-scrim animate-fade-in">
+      <div className="flex h-full items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" className={cn('flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-pop outline-none animate-pop-in', width)}>
+          <div className={cn('flex shrink-0 items-start gap-4', icon ? 'px-[22px] pt-[22px]' : 'pt-5 pr-4 pl-[22px]')}>
             <div className="min-w-0 flex-1">
               {icon && (
                 <IconTile tone={tone} size={40} className="mb-3.5">
@@ -74,9 +77,19 @@ export function Dialog({
               </button>
             )}
           </div>
-          {children ? <div className="px-[22px] pt-4 pb-5">{children}</div> : <div className="h-5" />}
+          {children ? (
+            // Only this part scrolls. A 1px line shows under the title once content has scrolled past it.
+            <div
+              className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-[22px] pt-4 pb-5 transition-colors', scrolled ? 'border-border' : 'border-transparent')}
+              onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+            >
+              {children}
+            </div>
+          ) : (
+            <div className="h-5 shrink-0" />
+          )}
           {footer && (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface-2 px-[22px] py-3.5">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-surface-2 px-[22px] py-3.5">
               {footerStart && <div className="mr-auto flex items-center gap-1.5 text-[12.5px] text-muted">{footerStart}</div>}
               {footer}
             </div>
@@ -131,38 +144,56 @@ export function ConfirmDialog({
   );
 }
 
-// Dropdown menu anchored to its trigger.
+// Dropdown menu anchored to its trigger. It renders in a portal (so no scrolling or clipping parent
+// can cut it off) and is placed by measurement: 8px from the trigger, flipped to the other side when
+// there is no room, shifted into the window, and capped to the room with its own scroll.
 export function Menu({ trigger, children, align = 'end', className }: { trigger: (props: { onClick: () => void; open: boolean }) => ReactNode; children: ReactNode; align?: 'start' | 'end'; className?: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const pointerInside = useRef(false);
+  const placement = useAnchoredPlacement(open, root, panel, { side: 'bottom', align, gap: 8 });
   useEffect(() => {
     if (!open) return;
+    const inside = (target: EventTarget | null) => root.current?.contains(target as Node) || panel.current?.contains(target as Node);
     const close = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!inside(e.target)) setOpen(false);
     };
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    // The page scrolling away from a menu the pointer is not on closes it; scrolling inside the menu
+    // (or with the pointer over it) does not.
+    const scroll = (e: Event) => {
+      if (!inside(e.target) && !pointerInside.current) setOpen(false);
+    };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', key);
+    window.addEventListener('scroll', scroll, true);
     return () => {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('keydown', key);
+      window.removeEventListener('scroll', scroll, true);
+      pointerInside.current = false;
     };
   }, [open]);
   return (
     <div ref={root} className="relative inline-block">
       {trigger({ onClick: () => setOpen((o) => !o), open })}
-      {open && (
-        <div
-          className={cn(
-            'absolute z-40 mt-1 min-w-[220px] rounded-[10px] border border-border bg-surface p-[5px] shadow-pop animate-fade-in',
-            align === 'end' ? 'right-0' : 'left-0',
-            className,
-          )}
-          onClick={() => setOpen(false)}
-        >
-          {children}
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={panel}
+            role="menu"
+            className={cn('scroll-thin fixed z-[65] min-w-[220px] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1 shadow-pop animate-fade-in', className)}
+            // Hidden until measured, so it never flashes in the wrong place.
+            style={placement ? { left: placement.left, top: placement.top, maxHeight: placement.maxHeight } : { left: 0, top: 0, visibility: 'hidden' }}
+            onPointerEnter={() => (pointerInside.current = true)}
+            onPointerLeave={() => (pointerInside.current = false)}
+            onClick={() => setOpen(false)}
+          >
+            {children}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -189,6 +220,8 @@ export function MenuItem({
   return (
     <button
       type="button"
+      role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+      aria-checked={checked}
       disabled={disabled}
       onClick={onClick}
       className={cn(
@@ -240,7 +273,7 @@ function ToastItem({ toast: t, dismiss }: { toast: Toast; dismiss: (id: number) 
     <div
       role="status"
       className={cn(
-        'pointer-events-auto relative flex min-h-11 items-center gap-3 overflow-hidden rounded-[10px] border bg-surface py-2 pr-2 pl-3.5 text-[13px] text-fg shadow-pop animate-slide-up',
+        'pointer-events-auto relative flex min-h-11 items-center gap-3 overflow-hidden rounded-2xl border bg-surface py-2 pr-2 pl-3.5 text-[13px] text-fg shadow-pop animate-slide-up',
         t.tone === 'error' ? 'border-danger/35' : 'border-border',
       )}
     >
@@ -287,7 +320,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <DismissContext.Provider value={dismiss}>
         {children}
         {createPortal(
-          <div className="pointer-events-none fixed right-4 bottom-4 left-4 z-[60] flex flex-col items-stretch gap-2 sm:right-auto sm:bottom-6 sm:left-6 sm:w-[360px]">
+          <div className="pointer-events-none fixed right-4 bottom-[calc(1rem_+_var(--overlay-bottom,0px))] left-4 z-[60] flex flex-col items-stretch gap-2 sm:right-auto sm:bottom-[calc(1.5rem_+_var(--overlay-bottom,0px))] sm:left-6 sm:w-[360px]">
             {toasts.map((t) => (
               <ToastItem key={t.id} toast={t} dismiss={dismiss} />
             ))}

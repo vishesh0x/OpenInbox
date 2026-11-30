@@ -8,10 +8,11 @@ import { cn } from '../../lib/utils';
 import { PROVIDER_INFO, tokenTemplateUrl, type ProviderType } from '../../../shared/constants';
 import type { PermissionCheck, ProviderInfo } from '../../lib/types';
 import { Button, IconButton } from '../../components/ui/button';
-import { Field, Input, PasswordInput, SegmentedControl, Select } from '../../components/ui/form';
-import { Alert, Badge, Card, CardHeader, Meter, PageHeader, PageSpinner, StatusDot, StatusPill } from '../../components/ui/misc';
+import { Field, Input, PasswordInput, SegmentedControl } from '../../components/ui/form';
+import { Alert, Badge, Card, CardHeader, Meter, PageHeader, LoadFailed, PageSpinner, StatusDot, StatusPill } from '../../components/ui/misc';
 import { ConfirmDialog, Dialog, Menu, MenuItem, MenuSeparator } from '../../components/ui/overlay';
 import { PermissionList } from '../setup/SetupPage';
+import { APP_NAME } from '../../../shared/constants';
 
 export function IntegrationsPage() {
   useEffect(() => {
@@ -34,7 +35,7 @@ const PROVIDER_ACCENT: Record<ProviderType, string> = { resend: '#111111', brevo
 function ProviderMark({ type, size = 38 }: { type: ProviderType; size?: number }) {
   const letter = { resend: 'R', brevo: 'B', mailjet: 'M', cloudflare: 'C', smtp: '@' }[type];
   return (
-    <div className="flex shrink-0 items-center justify-center rounded-[9px] font-bold text-white" style={{ width: size, height: size, background: PROVIDER_ACCENT[type], fontSize: size * 0.42 }}>
+    <div className="flex shrink-0 items-center justify-center rounded-lg font-bold text-white" style={{ width: size, height: size, background: PROVIDER_ACCENT[type], fontSize: size * 0.42 }}>
       {letter}
     </div>
   );
@@ -51,7 +52,7 @@ function ProvidersSection() {
         <h2 className="text-sm font-semibold">Sending providers</h2>
         <p className="text-[12.5px] text-muted text-pretty">Cloudflare receives your mail; a provider sends it. Tried in fallback order when one hits its limit or fails.</p>
       </div>
-      {providers.isLoading ? <PageSpinner /> : providers.data?.map((p) => <ProviderCard key={p.id} provider={p} onChanged={refresh} />)}
+      {providers.isLoading ? <PageSpinner /> : providers.isError ? <LoadFailed what="sending providers" error={providers.error} onRetry={() => providers.refetch()} /> : providers.data?.map((p) => <ProviderCard key={p.id} provider={p} onChanged={refresh} />)}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(Object.keys(PROVIDER_INFO) as ProviderType[]).map((t) => {
           const connected = providers.data?.some((p) => p.type === t);
@@ -66,7 +67,7 @@ function ProvidersSection() {
               </div>
               <div className="mt-auto flex w-full items-center justify-between gap-2">
                 <StatusPill tone={connected ? 'success' : 'neutral'}>{connected ? 'Connected' : 'Not connected'}</StatusPill>
-                <span className="flex h-7 items-center gap-1.5 rounded-[7px] border border-border px-2.5 text-[12.5px] font-medium whitespace-nowrap shadow-card">
+                <span className="flex h-7 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[12.5px] font-medium whitespace-nowrap shadow-card">
                   <Plug className="h-3.5 w-3.5" />
                   {connected ? 'Add another' : 'Connect'}
                 </span>
@@ -292,7 +293,7 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
           )
         }
       >
-        OpenInbox stops sending through it. DNS records stay in place. Domains set to send through it must be switched first.
+        {APP_NAME} stops sending through it. DNS records stay in place. Domains set to send through it must be switched first.
       </ConfirmDialog>
     </Card>
   );
@@ -316,8 +317,8 @@ function credentialFields(type: ProviderType) {
 }
 
 const KEY_HELP: Record<ProviderType, { href: string; text: string }> = {
-  cloudflare: { href: 'https://developers.cloudflare.com/email-service/', text: 'Sends with the Cloudflare API token OpenInbox already uses, so there is no key to paste. Cloudflare requires a Workers Paid plan, and each sending domain has to be onboarded in the dashboard first.' },
-  resend: { href: 'https://resend.com/api-keys', text: 'Create a key with Full access in Resend → API Keys (full access lets OpenInbox verify domains for you).' },
+  cloudflare: { href: 'https://developers.cloudflare.com/email-service/', text: `Sends with the Cloudflare API token ${APP_NAME} already uses, so there is no key to paste. Cloudflare requires a Workers Paid plan, and each sending domain has to be onboarded in the dashboard first.` },
+  resend: { href: 'https://resend.com/api-keys', text: `Create a key with Full access in Resend → API Keys (full access lets ${APP_NAME} verify domains for you).` },
   brevo: { href: 'https://app.brevo.com/settings/keys/api', text: 'Create an API key in Brevo → SMTP & API → API Keys.' },
   mailjet: { href: 'https://app.mailjet.com/account/apikeys', text: 'Find your API key and secret key in Mailjet → Account settings → API Key Management.' },
   smtp: { href: '', text: 'Use port 587 (STARTTLS) or 465 (TLS). Port 25 is blocked on Cloudflare Workers.' },
@@ -442,7 +443,7 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
             </Field>
             <p className="-mt-1.5 text-xs text-muted sm:col-span-2">Leave empty for no cap.</p>
           </div>
-          {info.hasDomainApi && <p className="text-xs text-muted text-pretty">After connecting, OpenInbox registers each of your domains with {info.label} and writes the DNS records it asks for.</p>}
+          {info.hasDomainApi && <p className="text-xs text-muted text-pretty">After connecting, {APP_NAME} registers each of your domains with {info.label} and writes the DNS records it asks for.</p>}
         </form>
       )}
     </Dialog>
@@ -507,7 +508,7 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
             <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} />
           </Field>
         </div>
-        {credentialFields(p.type).length > 0 && <div className="space-y-3 rounded-[10px] border border-border p-3.5">
+        {credentialFields(p.type).length > 0 && <div className="space-y-3 rounded-xl border border-border p-3.5">
           <div className="text-xs font-medium text-muted">Credentials (leave masked values to keep them)</div>
           {credentialFields(p.type).map((f) => (
             <Field key={f.key} label={f.label}>
@@ -516,10 +517,15 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
           ))}
           {p.type === 'smtp' && (
             <Field label="Security">
-              <Select value={config.security ?? 'starttls'} onChange={(e) => setConfig({ ...config, security: e.target.value })}>
-                <option value="starttls">STARTTLS (587)</option>
-                <option value="tls">TLS (465)</option>
-              </Select>
+              <SegmentedControl
+                label="Security"
+                value={config.security ?? 'starttls'}
+                onChange={(v) => setConfig({ ...config, security: v })}
+                options={[
+                  { value: 'starttls', label: 'STARTTLS (587)' },
+                  { value: 'tls', label: 'TLS (465)' },
+                ]}
+              />
             </Field>
           )}
         </div>}
@@ -548,7 +554,7 @@ function CloudflareSection() {
   const [replacing, setReplacing] = useState(false);
   const { run, busy } = useAction();
   const data = cf.data;
-  const source = data?.source === 'secret' ? 'token from the CF_API_TOKEN secret' : data?.source === 'stored' ? 'token pasted in OpenInbox' : 'no token';
+  const source = data?.source === 'secret' ? 'token from the CF_API_TOKEN secret' : data?.source === 'stored' ? `token pasted in ${APP_NAME}` : 'no token';
   return (
     <Card>
       <CardHeader
@@ -569,7 +575,7 @@ function CloudflareSection() {
         <div className="flex flex-col gap-4 px-5 pt-3.5 pb-4">
           {replacing && (
             <form
-              className="space-y-2 rounded-[10px] bg-surface-2 p-3"
+              className="space-y-2 rounded-xl bg-surface-2 p-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 run(

@@ -82,6 +82,7 @@ import { checkPermissions, listZones, verifyToken, zoneAccess } from '../cloudfl
 import { createDestination, deleteDestination, disableRule, listDestinations, listRules } from '../cloudflare/email-routing';
 import { R2S3Store, type R2Config } from '../storage/r2';
 import { detectWorker } from '../cloudflare/workers';
+import { APP_NAME } from '../../shared/constants';
 
 export const admin = new Hono<AppBindings>();
 
@@ -234,7 +235,7 @@ admin.post('/domains', async (c) => {
   const zone = await cf.get<{ id: string; name: string }>(`/zones/${input.zoneId}`);
   const inspection = await inspectZone(cf, input.zoneId, settings.cfWorkerName);
   if (inspection.mxState === 'other' && !input.replaceMx) {
-    throw new HttpError(409, 'mx_conflict', `${zone.name} already receives mail elsewhere. Confirm that OpenInbox should take over its mail.`, { mx: inspection.mx });
+    throw new HttpError(409, 'mx_conflict', `${zone.name} already receives mail elsewhere. Confirm that ${APP_NAME} should take over its mail.`, { mx: inspection.mx });
   }
   const d = await createDomain(c.env.DB, zone, input.replaceMx);
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'domain.added', target: zone.name, ip: clientIp(c) });
@@ -498,7 +499,7 @@ admin.post('/storage/bucket', async (c) => {
 
 admin.post('/storage/r2', async (c) => {
   const settings = await settingsOf(c);
-  if (!settings.cfAccountId) throw conflict('OpenInbox does not know your Cloudflare account yet.');
+  if (!settings.cfAccountId) throw conflict(`${APP_NAME} does not know your Cloudflare account yet.`);
   const input = await body(c, r2Schema);
   const config: R2Config = { accountId: settings.cfAccountId, bucket: input.bucket, accessKeyId: input.accessKeyId, secretAccessKey: input.secretAccessKey };
   try {

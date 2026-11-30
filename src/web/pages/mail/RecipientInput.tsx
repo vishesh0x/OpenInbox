@@ -162,7 +162,7 @@ export function RecipientInput({
       </div>
       {trailing && <div className="pt-3">{trailing}</div>}
       {open && suggestions.length > 0 && (
-        <div className={cn('absolute top-full z-30 -mt-0.5 w-[300px] max-w-[calc(100vw-2rem)] rounded-[10px] border border-border bg-surface p-[5px] shadow-pop', bare ? 'left-0' : 'left-[66px]')}>
+        <div className={cn('absolute top-full z-30 -mt-0.5 w-[300px] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface p-[5px] shadow-pop', bare ? 'left-0' : 'left-[66px]')}>
           {suggestions.map((s, i) => (
             <button
               key={s.address}
@@ -172,7 +172,7 @@ export function RecipientInput({
                 commit([s]);
               }}
               onMouseEnter={() => setActive(i)}
-              className={cn('flex h-[42px] w-full items-center gap-2.5 rounded-[7px] px-2 text-left', i === active && 'bg-surface-2')}
+              className={cn('flex h-[42px] w-full items-center gap-2.5 rounded-lg px-2 text-left', i === active && 'bg-surface-2')}
             >
               <Avatar name={s.name} address={s.address} size={26} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">

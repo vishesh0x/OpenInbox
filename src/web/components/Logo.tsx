@@ -1,22 +1,15 @@
+import { APP_NAME } from '../../shared/constants';
+
+// The VR monogram. It keeps its own orange in light and dark mode; there is no tile behind it.
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <defs>
-        <linearGradient id="oi-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7d7bff" />
-          <stop offset="1" stopColor="#4f39f6" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="15" fill="url(#oi-g)" />
-      <rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" strokeOpacity=".2" />
-      {/* The "a": a ring cut flat on the right, then the "I" pill. */}
-      <path fill="#fff" fillRule="evenodd" d="M39.5 19.93A16 16 0 1 0 39.5 44.07ZM38 32a9 9 0 1 0-18 0 9 9 0 1 0 18 0Z" />
-      <rect x="41" y="16" width="10" height="32" rx="5" fill="#fff" />
+    <svg width={size} height={size} viewBox="0 0 256 256" aria-hidden>
+      <path fill="#f08a1c" d="M18.5 32 L66.5 32 L93.9 134.4 L121.4 32 L169.4 32 L117.9 224 L69.9 224 Z M169.4 32 H177.4 A56 56 0 0 1 177.4 144 L139.3 144 Z M125.5 120 L177.5 120 L237.5 224 L185.5 224 Z M159.2 70 L149.5 106 H177.4 A18 18 0 0 0 177.4 70 Z" />
     </svg>
   );
 }
 
-export function Logo({ name = 'OpenInbox' }: { name?: string }) {
+export function Logo({ name = APP_NAME }: { name?: string }) {
   return (
     <div className="flex items-center gap-2">
       <LogoMark />

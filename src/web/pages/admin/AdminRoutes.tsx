@@ -11,6 +11,7 @@ import { IntegrationsPage } from './IntegrationsPage';
 import { MailFlowPage } from './MailFlowPage';
 import { ActivityPage } from './ActivityPage';
 import { AdminSettingsPage } from './AdminSettingsPage';
+import { APP_NAME } from '../../../shared/constants';
 
 const items = [
   { to: '/admin', label: 'Overview', Icon: LayoutGrid, end: true },
@@ -40,7 +41,7 @@ function AdminLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex h-8 shrink-0 items-center gap-2.5 rounded-[7px] px-2.5 text-[13px] transition-colors',
+                  'flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors',
                   isActive ? 'bg-primary-soft font-semibold text-primary-text [&>svg]:text-primary-text' : 'text-muted hover:bg-surface-2 hover:text-fg [&>svg]:text-faint',
                 )
               }
@@ -51,7 +52,7 @@ function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="mx-2.5 mt-auto mb-3.5 hidden flex-col gap-0.5 rounded-[10px] border border-border bg-surface p-2.5 text-xs text-muted md:flex">
+        <div className="mx-2.5 mt-auto mb-3.5 hidden flex-col gap-0.5 rounded-xl border border-border bg-surface p-2.5 text-xs text-muted md:flex">
           {o && (
             <span className="flex items-center gap-1.5 font-medium text-fg">
               <span className={cn('h-[7px] w-[7px] rounded-full', problems ? 'bg-warning' : 'bg-success')} />
@@ -59,7 +60,7 @@ function AdminLayout() {
             </span>
           )}
           <span className="truncate">
-            OpenInbox {session?.version} · {location.host}
+            {APP_NAME} {session?.version} · {location.host}
           </span>
         </div>
       </aside>

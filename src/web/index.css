@@ -87,6 +87,20 @@
   color: color-mix(in oklch, var(--lab) 70%, var(--text));
 }
 
+/* Corner radii, on a 4px grid. Outside in: dialogs and toasts 16, cards, menus and panels 12,
+   controls (buttons, inputs, menu items, tooltips) 8, chips, tags and small marks 4. A box p
+   inside a container of radius R gets R - p: a menu (12) with 4px padding holds items of 8; a
+   toast (16) with 8px padding holds buttons of 8; a segmented control (12) with 4px padding holds
+   segments of 8. Pills and circles stay round (rounded-full). */
+@theme {
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -241,6 +255,26 @@ body {
   animation: fade-in 0.15s ease-out;
 }
 
+/* An empty state fades in over 300ms with a 6px rise; under reduced motion, only the fade. */
+@keyframes empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-empty-in {
+  animation: empty-in 0.3s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-empty-in {
+    animation-name: fade-in;
+  }
+}
+
 @keyframes pop-in {
   from {
     transform: scale(0.98);
@@ -271,4 +305,34 @@ body {
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 14px;
+}
+
+/* Typography: how text wraps, spaces and aligns. Progressive enhancement; browsers that do not
+   know a property ignore it. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+/* Numbers that change or sit in a column keep their width. */
+table,
+time,
+output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Continuous (squircle) corners where the browser supports them; the plain border-radius shows
+   elsewhere. Pills and circles stay round. */
+@supports (corner-shape: superellipse(1.25)) {
+  :where(*) {
+    corner-shape: superellipse(1.25);
+  }
+  .rounded-full {
+    corner-shape: round;
+  }
 }
