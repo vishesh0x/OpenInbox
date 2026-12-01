@@ -91,7 +91,7 @@ export function SetupPage() {
               <span
                 className={cn(
                   'flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold',
-                  i < current ? 'bg-success text-white' : i === current ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted',
+                  i < current ? 'bg-success text-success-fg' : i === current ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted',
                 )}
               >
                 {i < current ? <Check className="h-3.5 w-3.5" /> : i + 1}
@@ -147,7 +147,7 @@ function SetupStep({ n, title, state, summary, last, children }: { n: number; ti
           state === 'locked' && 'bg-surface-3 text-faint',
           state === 'active' && 'bg-primary text-primary-fg',
           state === 'working' && 'bg-primary-soft text-primary-text',
-          state === 'done' && 'bg-success text-white',
+          state === 'done' && 'bg-success text-success-fg',
           state === 'warning' && 'bg-warning-soft text-warning',
           state === 'error' && 'bg-danger-soft text-danger',
         )}

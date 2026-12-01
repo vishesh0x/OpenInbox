@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-surface text-fg border border-border shadow-card hover:bg-surface-2',
   outline: 'bg-surface text-fg border border-border hover:bg-surface-2',
   ghost: 'text-muted hover:text-fg hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:opacity-90 shadow-card',
+  danger: 'bg-danger text-danger-fg hover:opacity-90 shadow-card',
   link: 'text-primary-text hover:underline px-0 h-auto',
 };
 

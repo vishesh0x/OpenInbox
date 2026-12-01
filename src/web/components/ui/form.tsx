@@ -204,7 +204,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
         checked ? 'bg-primary' : 'bg-surface-3 border border-border',
       )}
     >
-      <span className={cn('inline-block h-4 w-4 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-4.5' : 'translate-x-0.5')} />
+      <span className={cn('inline-block h-4 w-4 rounded-full shadow transition-transform', checked ? 'bg-primary-fg' : 'bg-white', checked ? 'translate-x-4.5' : 'translate-x-0.5')} />
     </button>
   );
 }

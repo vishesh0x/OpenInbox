@@ -1,15 +1,19 @@
-/* Designs. Each design is a set of the same tokens the app already uses (colours, the radius scale,
-   how pill-shaped buttons and inputs are, display type). AutoSend is the default and lives in
-   index.css; the rest override it through data attributes that lib/theme.ts puts on <html>:
-     data-light="…" applies in light mode, data-dark="…" in dark mode, so each mode has its own design.
-   Notes on where a system was adapted to this app:
-   - Where a system has no status colours, success/warning/danger are warm or cool tints of the same
-     family, kept readable on its surfaces.
-   - Muted and faint text are nudged where the reference grey would fail contrast at small sizes.
-   - Fonts are what the app already ships (Geist); a serif stack stands in for display faces. */
+/* Themes. Each theme is a light set and a dark set of the same tokens the app already uses (colours,
+   the radius scale, how pill-shaped buttons and inputs are, display type). Stone is the default and
+   lives in index.css; the others override it through one data attribute on <html> (data-design),
+   and the light or dark set applies with the mode (the `dark` class).
 
-/* ── Boords (light): warm cream paper, one amber pencil-mark accent, flat 6px corners ─────────── */
-:root:not(.dark)[data-light='boords'] {
+   Every set is also available on any element that has data-design plus data-preview="light|dark",
+   which is how the theme picker draws a live sample of each theme in both modes from these same
+   values, with no second copy to keep in step.
+
+   Where a theme has no status colours of its own, success, warning and danger are tints of its
+   family. Text colours are held to 4.5:1 or better on every surface they sit on (test/unit/themes.test.ts
+   checks this), and each set defines the text colour for danger and success fills. */
+
+/* ── Paper: cream paper, one amber pencil-mark accent, flat 6px corners ── */
+:root:not(.dark)[data-design='paper'],
+[data-preview='light'][data-design='paper'] {
   --bg: #fafaf5;
   --surface: #ffffff;
   --surface-2: #f3f3ec;
@@ -26,8 +30,10 @@
   --primary-text: #7a4f0a;
   --danger: #b83a24;
   --danger-soft: #fbe9e5;
-  --success: #2c7a4b;
+  --danger-fg: #ffffff;
+  --success: #2b784a;
   --success-soft: #e5f3ea;
+  --success-fg: #ffffff;
   --warning: #8a5a00;
   --warning-soft: #fbf0d6;
   --ring: rgb(108 188 244 / 0.6);
@@ -44,8 +50,47 @@
   --radius-input: 6px;
 }
 
-/* ── Switch-Lit (light): inked editorial grid, one black hairline draws every edge ─────────────── */
-:root:not(.dark)[data-light='switchlit'] {
+:root.dark[data-design='paper'],
+[data-preview='dark'][data-design='paper'] {
+  --bg: #161512;
+  --surface: #1f1d19;
+  --surface-2: #27241f;
+  --surface-3: #302d27;
+  --border: #38342d;
+  --border-strong: #4b463d;
+  --text: #f5f3ea;
+  --text-muted: #b3afa3;
+  --text-faint: #918d81;
+  --primary: #e8aa42;
+  --primary-hover: #f0bb5c;
+  --primary-soft: #2e2615;
+  --primary-fg: #121212;
+  --primary-text: #f0bb5c;
+  --danger: #ff7a66;
+  --danger-soft: #351813;
+  --danger-fg: #1c0705;
+  --success: #5fcf90;
+  --success-soft: #12301f;
+  --success-fg: #1c0705;
+  --warning: #f0b54a;
+  --warning-soft: #33260c;
+  --ring: rgb(108 188 244 / 0.55);
+  --scrim: rgb(0 0 0 / 0.6);
+  --reading: #1f1d19;
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-btn: 6px;
+  --radius-input: 6px;
+}
+
+/* ── Ink: an inked grid, one black hairline draws every edge, a lime highlighter marks selection ── */
+:root:not(.dark)[data-design='ink'],
+[data-preview='light'][data-design='ink'] {
   --bg: #f9f9f7;
   --surface: #f9f9f7;
   --surface-2: #edf0e9;
@@ -62,8 +107,10 @@
   --primary-text: #000000;
   --danger: #b42318;
   --danger-soft: #fde4e1;
+  --danger-fg: #ffffff;
   --success: #0e7a45;
   --success-soft: #d6f7e6;
+  --success-fg: #ffffff;
   --warning: #7a5800;
   --warning-soft: #f6f0c8;
   --ring: rgb(0 0 0 / 0.55);
@@ -82,8 +129,88 @@
   --display-weight: 300;
 }
 
-/* ── Datalands (dark): black void, one neon-magenta action, capsule controls ───────────────────── */
-:root.dark[data-dark='datalands'] {
+:root.dark[data-design='ink'],
+[data-preview='dark'][data-design='ink'] {
+  --bg: #0b0b0a;
+  --surface: #0b0b0a;
+  --surface-2: #1a1d17;
+  --surface-3: #272b25;
+  --border: #ededea;
+  --border-strong: #ffffff;
+  --text: #f9f9f7;
+  --text-muted: #b9b9b3;
+  --text-faint: #8e8e88;
+  --primary: #f9f9f7;
+  --primary-hover: #dcdcd6;
+  --primary-soft: #2b3010;
+  --primary-fg: #000000;
+  --primary-text: #edfe5e;
+  --danger: #ff6b5e;
+  --danger-soft: #331512;
+  --danger-fg: #1c0705;
+  --success: #4fd88f;
+  --success-soft: #0f2e1c;
+  --success-fg: #1c0705;
+  --warning: #ffc547;
+  --warning-soft: #332708;
+  --ring: rgb(237 254 94 / 0.6);
+  --scrim: rgb(0 0 0 / 0.7);
+  --reading: #0b0b0a;
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.6);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-btn: 6px;
+  --radius-input: 6px;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --display-weight: 300;
+}
+
+/* ── Neon: a black void with one magenta action and capsule-shaped controls ── */
+:root:not(.dark)[data-design='neon'],
+[data-preview='light'][data-design='neon'] {
+  --bg: #f3f3ef;
+  --surface: #ffffff;
+  --surface-2: #ebebe6;
+  --surface-3: #dddcd6;
+  --border: #dcdbd6;
+  --border-strong: #b8b7b1;
+  --text: #000000;
+  --text-muted: #4a4646;
+  --text-faint: #6c6767;
+  --primary: #fc74dd;
+  --primary-hover: #f45bd0;
+  --primary-soft: #fde4f7;
+  --primary-fg: #1d1a1a;
+  --primary-text: #9b1384;
+  --danger: #c2321f;
+  --danger-soft: #fde9e6;
+  --danger-fg: #ffffff;
+  --success: #1f7a4c;
+  --success-soft: #e2f4ea;
+  --success-fg: #ffffff;
+  --warning: #8f5300;
+  --warning-soft: #fbefd9;
+  --ring: rgb(252 116 221 / 0.6);
+  --scrim: rgb(0 0 0 / 0.4);
+  --reading: #ffffff;
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 1px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.12);
+  --radius-sm: 4px;
+  --radius-md: 9999px;
+  --radius-lg: 9999px;
+  --radius-xl: 24px;
+  --radius-2xl: 30px;
+  --radius-btn: 9999px;
+  --radius-input: 9999px;
+  --display-tracking: -0.03em;
+}
+
+:root.dark[data-design='neon'],
+[data-preview='dark'][data-design='neon'] {
   --bg: #000000;
   --surface: #1d1a1a;
   --surface-2: #262222;
@@ -100,8 +227,10 @@
   --primary-text: #fc74dd;
   --danger: #ff6a52;
   --danger-soft: #331511;
+  --danger-fg: #1c0705;
   --success: #5ee0a0;
   --success-soft: #0f2a1d;
+  --success-fg: #1c0705;
   --warning: #ffb347;
   --warning-soft: #33230a;
   --ring: rgb(252 116 221 / 0.55);
@@ -119,8 +248,48 @@
   --display-tracking: -0.03em;
 }
 
-/* ── Framer (dark): cinematic black, white action, electric blue only traces edges ─────────────── */
-:root.dark[data-dark='framer'] {
+/* ── Noir: cinematic black and white, a white action, blue only traces edges and links ── */
+:root:not(.dark)[data-design='noir'],
+[data-preview='light'][data-design='noir'] {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f2f2f2;
+  --surface-3: #e8e8e8;
+  --border: #e5e5e5;
+  --border-strong: #cfcfcf;
+  --text: #000000;
+  --text-muted: #5c5c5c;
+  --text-faint: #6c6c6c;
+  --primary: #000000;
+  --primary-hover: #262626;
+  --primary-soft: #e6f4ff;
+  --primary-fg: #ffffff;
+  --primary-text: #0069b8;
+  --danger: #c4261a;
+  --danger-soft: #fdeceb;
+  --danger-fg: #ffffff;
+  --success: #197c4a;
+  --success-soft: #e4f5ec;
+  --success-fg: #ffffff;
+  --warning: #9a5a00;
+  --warning-soft: #fcf0d9;
+  --ring: rgb(0 153 255 / 0.55);
+  --scrim: rgb(0 0 0 / 0.4);
+  --reading: #ffffff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 20px 30px rgb(0 0 0 / 0.15);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-btn: 9999px;
+  --radius-input: 8px;
+  --display-tracking: -0.04em;
+}
+
+:root.dark[data-design='noir'],
+[data-preview='dark'][data-design='noir'] {
   --bg: #000000;
   --surface: #080808;
   --surface-2: #121212;
@@ -137,8 +306,10 @@
   --primary-text: #0099ff;
   --danger: #ff5f56;
   --danger-soft: #2a0f0e;
+  --danger-fg: #1c0705;
   --success: #3ddc97;
   --success-soft: #0b2a1c;
+  --success-fg: #1c0705;
   --warning: #ffbd2e;
   --warning-soft: #2e2208;
   --ring: rgb(0 153 255 / 0.6);
@@ -156,8 +327,48 @@
   --display-tracking: -0.04em;
 }
 
-/* ── SoundCloud (dark): near-black stage, flat white buttons, one cool blue for links ──────────── */
-:root.dark[data-dark='soundcloud'] {
+/* ── Stage: flat and squared, a near-black stage, white (or black) buttons, one cool blue for links ── */
+:root:not(.dark)[data-design='stage'],
+[data-preview='light'][data-design='stage'] {
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #ebebeb;
+  --surface-3: #dcdcdc;
+  --border: #cccccc;
+  --border-strong: #aaaaaa;
+  --text: #121212;
+  --text-muted: #555555;
+  --text-faint: #686868;
+  --primary: #121212;
+  --primary-hover: #333333;
+  --primary-soft: #e3ecff;
+  --primary-fg: #ffffff;
+  --primary-text: #1f5fd6;
+  --danger: #c53131;
+  --danger-soft: #fbe9e9;
+  --danger-fg: #ffffff;
+  --success: #1f7b4c;
+  --success-soft: #e3f4ea;
+  --success-fg: #ffffff;
+  --warning: #946000;
+  --warning-soft: #fbf0d8;
+  --ring: rgb(59 130 246 / 0.5);
+  --scrim: rgb(18 18 18 / 0.4);
+  --reading: #ffffff;
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.15);
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-btn: 4px;
+  --radius-input: 4px;
+  --display-weight: 300;
+}
+
+:root.dark[data-design='stage'],
+[data-preview='dark'][data-design='stage'] {
   --bg: #121212;
   --surface: #1a1a1a;
   --surface-2: #262626;
@@ -174,8 +385,10 @@
   --primary-text: #699fff;
   --danger: #ff6b6b;
   --danger-soft: #2f1414;
+  --danger-fg: #1c0705;
   --success: #4cd98f;
   --success-soft: #0f2c1d;
+  --success-fg: #1c0705;
   --warning: #ffbf47;
   --warning-soft: #302408;
   --ring: rgb(105 159 255 / 0.55);

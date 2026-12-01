@@ -6,14 +6,13 @@ import { del, get, patch, post, errorText } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import { useAction } from '../../lib/hooks';
 import { useRefreshSession, useUser } from '../../lib/session';
-import { useTheme, useDesigns } from '../../lib/theme';
+import { useTheme, useDesign } from '../../lib/theme';
 import { storageGet, storageSet } from '../../lib/utils';
 import { Button } from '../../components/ui/button';
 import { Field, Input, PasswordInput, SegmentedControl, Switch } from '../../components/ui/form';
 import { Alert, Badge, Card, CardHeader, CopyButton, PageHeader } from '../../components/ui/misc';
 import { Dialog } from '../../components/ui/overlay';
 import { DesignPicker } from '../../components/DesignPicker';
-import { DARK_DESIGNS, LIGHT_DESIGNS } from '../../lib/designs';
 import { PasswordStrength } from '../../components/PasswordStrength';
 import { APP_NAME } from '../../../shared/constants';
 
@@ -82,7 +81,7 @@ function Profile() {
 
 function Appearance() {
   const [theme, setTheme] = useTheme();
-  const designs = useDesigns();
+  const [design, setDesign] = useDesign();
   const [notify, setNotify] = useState(storageGet('oi.notify', false));
   const toggleNotify = async (on: boolean) => {
     if (on && 'Notification' in window && Notification.permission !== 'granted') {
@@ -96,8 +95,9 @@ function Appearance() {
     <Card>
       <CardHeader title="Theme and notifications" />
       <div className="space-y-5 p-5">
-        <Field label="Theme">
+        <Field label="Appearance">
           <SegmentedControl
+            label="Appearance"
             value={theme}
             onChange={setTheme}
             options={[
@@ -107,28 +107,9 @@ function Appearance() {
             ]}
           />
         </Field>
-        {/* Each mode has its own design. Picking one switches to that mode so the change is visible. */}
-        <Field label="Light design" hint="Used in light mode.">
-          <DesignPicker
-            label="Light design"
-            designs={LIGHT_DESIGNS}
-            value={designs.light}
-            onChange={(id) => {
-              designs.setLight(id);
-              setTheme('light');
-            }}
-          />
-        </Field>
-        <Field label="Dark design" hint="Used in dark mode.">
-          <DesignPicker
-            label="Dark design"
-            designs={DARK_DESIGNS}
-            value={designs.dark}
-            onChange={(id) => {
-              designs.setDark(id);
-              setTheme('dark');
-            }}
-          />
+        {/* Every theme has a light and a dark version; the setting above decides which one shows. */}
+        <Field label="Theme" hint="Each one has a light and a dark version.">
+          <DesignPicker label="Theme" value={design} onChange={setDesign} />
         </Field>
         <div className="flex items-center justify-between gap-4">
           <div>

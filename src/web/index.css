@@ -5,9 +5,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Design tokens. Components use these through the Tailwind theme below, so light and dark
-   themes are just two sets of variables. Palette: AutoSend (warm stone canvas, one electric
-   indigo accent). Dark is the same warm-stone family, darkened. */
-:root {
+   themes are just two sets of variables. This is the default theme, Stone: a warm stone canvas and
+   one electric indigo accent, darkened for dark mode. Other themes override it in designs.css.
+   The preview selectors let the theme picker draw a live sample of this theme in either mode. */
+:root,
+[data-preview='light'][data-design='stone'] {
   --bg: #fafaf9;
   --surface: #ffffff;
   --surface-2: #f5f5f4;
@@ -25,8 +27,10 @@
   --primary-text: #4f39f6;
   --danger: #c4261a;
   --danger-soft: #fdeceb;
+  --danger-fg: #ffffff;
   --success: #137a3f;
   --success-soft: #e6f5ec;
+  --success-fg: #ffffff;
   --warning: #9a4d05;
   --warning-soft: #fdf3e2;
   --ring: rgb(97 95 255 / 0.42);
@@ -41,7 +45,8 @@
   --radius-input: 8px;
 }
 
-.dark {
+.dark,
+[data-preview='dark'][data-design='stone'] {
   --bg: #0c0a09;
   --surface: #1c1917;
   --surface-2: #232019;
@@ -58,8 +63,10 @@
   --primary-text: #a5a3ff;
   --danger: #f87171;
   --danger-soft: #351719;
+  --danger-fg: #1c0705;
   --success: #4ade80;
   --success-soft: #10301c;
+  --success-fg: #1c0705;
   --warning: #fbbf24;
   --warning-soft: #32260e;
   --ring: rgb(97 95 255 / 0.55);
@@ -68,6 +75,17 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
   color-scheme: dark;
+}
+
+/* A Stone sample inside another theme's page must not inherit that theme's corners. */
+[data-preview][data-design='stone'] {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-btn: 8px;
+  --radius-input: 8px;
 }
 
 /* Label colors: one value per color. Chip tint and text are mixed against the theme, so both
@@ -123,8 +141,10 @@
   --color-reading: var(--reading);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--danger-fg);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-success-fg: var(--success-fg);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --shadow-card: var(--shadow);

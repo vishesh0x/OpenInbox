@@ -1,21 +1,42 @@
 import { useRef } from 'react';
 import { cn } from '../lib/utils';
-import type { Design, DesignId } from '../lib/designs';
+import { DESIGNS, type DesignId } from '../lib/designs';
 
-// A row of designs to pick from, each with a small sample drawn in that design's own colours and
-// corners. It is one radio group: the picked design is the tab stop and the arrow keys move the pick.
-export function DesignPicker({ label, designs, value, onChange }: { label: string; designs: Design[]; value: DesignId; onChange: (id: DesignId) => void }) {
+// One small page in a theme's own colours and corners, light or dark. It reads the theme's real
+// tokens (the data-preview selectors in designs.css and index.css), so it cannot drift from the app.
+function Sample({ id, mode }: { id: DesignId; mode: 'light' | 'dark' }) {
+  return (
+    <div
+      aria-hidden
+      data-design={id}
+      data-preview={mode}
+      className="flex-1 border p-1.5"
+      style={{ background: 'var(--bg)', borderColor: 'var(--border)', borderRadius: 'min(var(--radius-xl), 12px)' }}
+    >
+      <div className="border p-1.5" style={{ background: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 'min(var(--radius-xl), 8px)' }}>
+        <div className="h-1.5 w-3/4 rounded-full" style={{ background: 'var(--text)' }} />
+        <div className="mt-1 h-1.5 w-1/2 rounded-full" style={{ background: 'var(--text-muted)' }} />
+        <div className="mt-2 grid h-3.5 w-9 place-items-center" style={{ background: 'var(--primary)', borderRadius: 'min(var(--radius-btn), 8px)' }}>
+          <div className="h-1 w-4 rounded-full" style={{ background: 'var(--primary-fg)', opacity: 0.8 }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// A row of themes to pick from, each shown in light and dark. It is one radio group: the picked
+// theme is the tab stop and the arrow keys move the pick.
+export function DesignPicker({ label, value, onChange }: { label: string; value: DesignId; onChange: (id: DesignId) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (i: number, step: number) => {
-    const next = (i + step + designs.length) % designs.length;
-    onChange(designs[next].id);
+    const next = (i + step + DESIGNS.length) % DESIGNS.length;
+    onChange(DESIGNS[next].id);
     refs.current[next]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-      {designs.map((d, i) => {
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3">
+      {DESIGNS.map((d, i) => {
         const on = d.id === value;
-        const p = d.preview;
         return (
           <button
             key={d.id}
@@ -38,17 +59,9 @@ export function DesignPicker({ label, designs, value, onChange }: { label: strin
             }}
             className={cn('rounded-xl border p-2 text-left transition-colors', on ? 'border-primary bg-primary-soft' : 'border-border hover:bg-surface-2')}
           >
-            {/* The sample: a page, a card on it, two lines of text and a button, all in the design's own colours. */}
-            <div aria-hidden className="border p-2" style={{ background: p.bg, borderColor: p.border, borderRadius: Math.min(p.radius, 12) }}>
-              <div className="border p-2" style={{ background: p.surface, borderColor: p.border, borderRadius: Math.min(p.radius, 10) }}>
-                <div className="h-1.5 w-3/4 rounded-full" style={{ background: p.text }} />
-                <div className="mt-1.5 h-1.5 w-1/2 rounded-full" style={{ background: p.muted }} />
-                <div className="mt-2.5 h-4 w-10" style={{ background: p.primary, borderRadius: Math.min(p.button, 8) }}>
-                  <div className="mx-auto h-full w-5 py-[5px]">
-                    <div className="h-full rounded-full" style={{ background: p.primaryFg, opacity: 0.8 }} />
-                  </div>
-                </div>
-              </div>
+            <div className="flex gap-1.5">
+              <Sample id={d.id} mode="light" />
+              <Sample id={d.id} mode="dark" />
             </div>
             <div className="mt-2 px-0.5 text-[13px] font-medium">{d.name}</div>
             <div className="px-0.5 text-xs text-muted text-pretty">{d.blurb}</div>

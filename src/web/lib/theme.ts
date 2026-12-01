@@ -1,35 +1,38 @@
 import { useEffect, useState } from 'react';
 import { storageGet, storageSet } from './utils';
-import { DARK_DESIGNS, LIGHT_DESIGNS, isDesignId, type Design, type DesignId } from './designs';
+import { isDesignId, type DesignId } from './designs';
 
 export type Theme = 'light' | 'dark' | 'system';
 
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
-function readDesign(key: string, list: Design[]): DesignId {
-  const stored = storageGet<string>(key, 'autosend');
-  return isDesignId(stored, list) ? stored : 'autosend';
+// Earlier versions picked a design for each mode separately, under other names. Keep what someone
+// chose: the one for the mode they were using, mapped to its current name.
+const LEGACY: Record<string, DesignId> = { autosend: 'stone', boords: 'paper', switchlit: 'ink', datalands: 'neon', framer: 'noir', soundcloud: 'stage' };
+
+function readDesign(): DesignId {
+  const stored = storageGet<string>('oi.design', '');
+  if (isDesignId(stored)) return stored;
+  const theme = storageGet<Theme>('oi.theme', 'system');
+  const dark = theme === 'dark' || (theme === 'system' && media().matches);
+  const legacy = storageGet<string>(dark ? 'oi.design.dark' : 'oi.design.light', '');
+  return LEGACY[legacy] ?? 'stone';
 }
 
-// Puts the design of each mode on <html>; designs.css picks the one that matches the current mode.
-function applyDesigns(light: DesignId, dark: DesignId): void {
-  const el = document.documentElement;
-  el.dataset.light = light;
-  el.dataset.dark = dark;
-}
-
-// The browser's address-bar colour follows the design that is showing.
+// The browser's address-bar colour follows the page background of the theme that is showing.
 function refreshThemeColor(): void {
-  const el = document.documentElement;
-  const dark = el.classList.contains('dark');
-  const list = dark ? DARK_DESIGNS : LIGHT_DESIGNS;
-  const design = list.find((d) => d.id === (dark ? el.dataset.dark : el.dataset.light)) ?? list[0];
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', design.themeColor);
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
 }
 
 export function applyTheme(theme: Theme): void {
   const dark = theme === 'dark' || (theme === 'system' && media().matches);
   document.documentElement.classList.toggle('dark', dark);
+  refreshThemeColor();
+}
+
+function applyDesign(id: DesignId): void {
+  document.documentElement.dataset.design = id;
   refreshThemeColor();
 }
 
@@ -47,17 +50,14 @@ export function useTheme(): [Theme, (t: Theme) => void] {
   return [theme, setTheme];
 }
 
-// The design picked for each mode.
-export function useDesigns(): { light: DesignId; dark: DesignId; setLight: (id: DesignId) => void; setDark: (id: DesignId) => void } {
-  const [light, setLight] = useState<DesignId>(() => readDesign('oi.design.light', LIGHT_DESIGNS));
-  const [dark, setDark] = useState<DesignId>(() => readDesign('oi.design.dark', DARK_DESIGNS));
+// Which theme (Stone, Paper, Ink, ...) is in use. Light or dark is the setting above.
+export function useDesign(): [DesignId, (id: DesignId) => void] {
+  const [design, setDesign] = useState<DesignId>(readDesign);
   useEffect(() => {
-    applyDesigns(light, dark);
-    storageSet('oi.design.light', light);
-    storageSet('oi.design.dark', dark);
-    refreshThemeColor();
-  }, [light, dark]);
-  return { light, dark, setLight, setDark };
+    applyDesign(design);
+    storageSet('oi.design', design);
+  }, [design]);
+  return [design, setDesign];
 }
 
 // Whether the dark theme is showing right now; follows theme changes and the system setting.
@@ -74,6 +74,6 @@ export function useIsDark(): boolean {
 
 // Applied before React renders, to avoid a flash of the wrong theme.
 export function initTheme(): void {
-  applyDesigns(readDesign('oi.design.light', LIGHT_DESIGNS), readDesign('oi.design.dark', DARK_DESIGNS));
+  document.documentElement.dataset.design = readDesign();
   applyTheme(storageGet<Theme>('oi.theme', 'system'));
 }
