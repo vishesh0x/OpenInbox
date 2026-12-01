@@ -71,6 +71,7 @@ test('setup, send, receive, reply, search and isolate members', async ({ page, b
   await shot(page, 'setup-admin');
   await page.getByRole('button', { name: 'Create and set up' }).click();
   await expect(page.getByText("You're all set")).toBeVisible({ timeout: 30_000 });
+  await shot(page, 'setup-done');
   await page.getByRole('button', { name: 'Open the dashboard' }).click();
   await expect(page.getByText('Mail traffic')).toBeVisible();
   await expect(page.getByText('Welcome aboard!')).toBeVisible();

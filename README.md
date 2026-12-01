@@ -275,6 +275,8 @@ npm run dev:mock                 # terminal 1: mock Cloudflare and provider APIs
 npm run dev                      # terminal 2: app on http://localhost:5173
 ```
 
+Brand assets (`assets/logos`, the social preview) are rendered from the VR mark with `node scripts/make-assets.mjs`. The product screenshots in `assets/screens` come from the e2e suite: `OI_SCREENSHOTS=1 npm run test:e2e`.
+
 Local `.dev.vars` (never put real credentials here):
 
 ```sh

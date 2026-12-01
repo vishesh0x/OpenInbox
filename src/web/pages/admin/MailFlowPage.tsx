@@ -136,7 +136,7 @@ function InboundLog({ status, filter }: { status: string; filter: string }) {
         <span>From → To</span>
         <span className="max-md:hidden">Subject</span>
         <span>Outcome</span>
-        <span className="max-md:hidden">Reason</span>
+        <span className="max-md:hidden">Details</span>
       </div>
       {rows.map((e) => (
         <div key={e.id} className={cn(grid, 'min-h-10 border-b border-border py-1.5 text-[12.5px]')}>

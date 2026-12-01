@@ -55,7 +55,7 @@ function ProvidersSection() {
         <p className="text-[12.5px] text-muted text-pretty">Cloudflare receives your mail; a provider sends it. Tried in fallback order when one hits its limit or fails.</p>
       </div>
       {providers.isLoading ? <PageSpinner /> : providers.isError ? <LoadFailed what="sending providers" error={providers.error} onRetry={() => providers.refetch()} /> : providers.data?.map((p) => <ProviderCard key={p.id} provider={p} onChanged={refresh} />)}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {(Object.keys(PROVIDER_INFO) as ProviderType[]).map((t) => {
           const connected = providers.data?.some((p) => p.type === t);
           return (
