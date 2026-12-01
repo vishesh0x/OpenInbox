@@ -23,8 +23,9 @@ export function App() {
   if (!session) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-muted">{APP_NAME} could not reach its API: {errorText(error)}</p>
-        <Button onClick={() => refetch()}>Try again</Button>
+        <h1 className="font-display text-xl">Can't reach {APP_NAME}</h1>
+        <p className="max-w-sm text-sm text-muted">The server didn't respond ({errorText(error)}). Check your connection, then try again.</p>
+        <Button variant="primary" onClick={() => refetch()}>Try again</Button>
       </div>
     );
   }

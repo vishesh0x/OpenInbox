@@ -14,6 +14,8 @@ import { ConfirmDialog, Dialog, Menu, MenuItem, MenuSeparator } from '../../comp
 import { PermissionList } from '../setup/SetupPage';
 import { APP_NAME } from '../../../shared/constants';
 
+const CONFIG_LABELS: Record<string, string> = { apiKey: 'API key', apiSecret: 'API secret', host: 'Host', port: 'Port', username: 'Username' };
+
 export function IntegrationsPage() {
   useEffect(() => {
     if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' }), 300);
@@ -127,10 +129,10 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
             )}
           </div>
           <div className="mt-0.5 text-xs text-muted">
-            Fallback order {p.priority}
+            Priority {p.priority}
             {Object.entries(p.config)
               .filter(([k]) => k !== 'password' && k !== 'apiSecret')
-              .map(([k, v]) => ` · ${k}: ${v}`)
+              .map(([k, v]) => ` · ${CONFIG_LABELS[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}: ${v}`)
               .join('')}
             {p.checkedAt ? ` · checked ${timeAgo(p.checkedAt)}` : ''}
           </div>
@@ -504,7 +506,7 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
           <Field label="Monthly limit">
             <Input type="number" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="No cap" />
           </Field>
-          <Field label="Fallback order" hint="Lower goes first.">
+          <Field label="Priority" hint="Lower numbers send first. The next provider takes over when one hits its limit or fails.">
             <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} />
           </Field>
         </div>

@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./vitest.config.ts","./playwright.config.ts","./test/e2e/app.spec.ts","./test/e2e/screenshots.spec.ts","./test/e2e/serve.ts","./test/mock/fake-apis.ts","./test/mock/server.ts"],"version":"6.0.3"}

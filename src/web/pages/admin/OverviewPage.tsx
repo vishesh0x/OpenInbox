@@ -256,7 +256,7 @@ function Checklist({ items, onHide }: { items: Overview['checklist']; onHide?: (
             {done} of {items.length} done
           </div>
         </div>
-        <Meter value={done} max={items.length} tone="primary" className="w-[180px] max-sm:hidden" />
+        <div className="w-[180px] max-sm:hidden"><Meter value={done} max={items.length} tone="primary" /></div>
         {onHide && (
           <button type="button" onClick={onHide} className="grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg" aria-label="Hide the checklist" title="Hide the checklist">
             <X className="h-4 w-4" />
@@ -273,7 +273,7 @@ function Checklist({ items, onHide }: { items: Overview['checklist']; onHide?: (
               <span className="mt-px grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-border-strong text-[10px] font-semibold text-faint">{n + 1}</span>
             )}
             <div className="min-w-0 flex-1">
-              <div className={cn('text-[13px] font-medium', i.done ? 'text-muted line-through decoration-faint' : 'text-fg')}>{i.label}</div>
+              <div className={cn('text-[13px] font-medium', i.done ? 'text-muted' : 'text-fg')}>{i.label}</div>
               <div className={cn('text-xs', i.done ? 'text-success' : 'text-faint')}>{i.done ? 'Done' : i.optional ? 'Optional' : 'To do'}</div>
             </div>
             {!i.done && <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text" />}

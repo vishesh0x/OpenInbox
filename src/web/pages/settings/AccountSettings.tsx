@@ -61,7 +61,6 @@ function Profile() {
   const { run, busy } = useAction();
   return (
     <Card>
-      <CardHeader title="Profile" />
       <div className="space-y-4 p-5">
         <Field label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} />
@@ -93,7 +92,6 @@ function Appearance() {
   };
   return (
     <Card>
-      <CardHeader title="Theme and notifications" />
       <div className="space-y-5 p-5">
         <Field label="Appearance">
           <SegmentedControl

@@ -28,7 +28,7 @@ export function DomainsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Domains"
-        description="Domains in your Cloudflare account that receive mail here. Everything is set up through the Cloudflare API, and you can re-run or repair setup from this page at any time."
+        description="Domains in your Cloudflare account that receive mail here. Use Repair to re-run setup at any time."
         actions={
           <Button variant="primary" icon={<Plus className="h-[15px] w-[15px]" />} onClick={() => setAdding(true)}>
             Add a domain

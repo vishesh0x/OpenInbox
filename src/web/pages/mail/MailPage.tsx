@@ -121,7 +121,7 @@ function MailApp() {
       if (!selected.size) return;
       act([...selected], action, opts)
         .then(() => label && toast.success(label))
-        .catch(() => toast.error('Something went wrong.'));
+        .catch((e) => toast.error(`Couldn't update the selected conversations: ${errorText(e)}`));
       setSelected(new Set());
     },
     [allMatching, progress, matchCount, mailboxParam, view, selected, act, viewAction, setSelected, toast],

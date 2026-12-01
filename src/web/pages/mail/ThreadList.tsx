@@ -28,6 +28,20 @@ function timeHint(at: number): string {
   return new Date(at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
+// Empty-folder copy: say what belongs in the folder, and how mail gets there.
+const EMPTY_COPY: Record<string, [string, string]> = {
+  inbox: ['Inbox zero', 'New mail shows up here automatically.'],
+  starred: ['No starred conversations', 'Star a conversation to keep it within reach.'],
+  snoozed: ['Nothing snoozed', 'Snoozed conversations return to your inbox at the time you pick.'],
+  sent: ['Nothing sent yet', 'Messages you send appear here.'],
+  drafts: ['No drafts', 'Unsent messages are saved here automatically.'],
+  scheduled: ['Nothing scheduled', 'Messages set to send later wait here until their time.'],
+  archive: ['Archive is empty', 'Archived conversations leave your inbox but stay searchable.'],
+  all: ['No mail yet', 'Everything you send and receive will be listed here.'],
+  spam: ['No spam', 'Messages marked as spam wait here before they are deleted automatically.'],
+  trash: ['Trash is empty', 'Deleted conversations wait here before they are removed for good. An admin sets how long.'],
+};
+
 export function ThreadList({
   mailbox,
   view,
@@ -383,8 +397,8 @@ export function ThreadList({
               <div className={cn('mb-4 grid h-12 w-12 place-items-center rounded-2xl', view === 'inbox' ? 'bg-success-soft text-success' : 'bg-surface-2 text-muted')}>
                 {view === 'inbox' ? <CircleCheck className="h-[22px] w-[22px]" /> : <Inbox className="h-[22px] w-[22px]" />}
               </div>
-              <div className="text-[15px] font-semibold">{view === 'inbox' ? 'Inbox zero' : 'Nothing here'}</div>
-              {view === 'inbox' && <div className="mt-1 text-[13px] text-muted">New mail shows up here automatically.</div>}
+              <div className="text-[15px] font-semibold">{EMPTY_COPY[view]?.[0] ?? 'Nothing here'}</div>
+              <div className="mt-1 max-w-[260px] text-[13px] text-muted text-pretty">{EMPTY_COPY[view]?.[1] ?? 'Nothing matches this view.'}</div>
             </div>
           )
         ) : (
@@ -410,7 +424,7 @@ export function ThreadList({
                     focusIndex === i && !active && 'md:shadow-[inset_0_0_0_2px_var(--ring)]',
                   )}
                 >
-                  {unread && <span className="absolute inset-y-0 left-0 w-0.5 bg-primary" />}
+                  
                   {/* Mobile: the avatar toggles selection. */}
                   <button
                     type="button"
@@ -444,6 +458,7 @@ export function ThreadList({
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-px">
                     <div className="flex items-center gap-1.5 text-sm leading-[19px] md:text-[13px]">
+                      {unread && <span aria-label="Unread" role="img" className="size-1.5 shrink-0 rounded-full bg-primary" />}
                       <span className={cn('min-w-0 flex-1 truncate', unread ? 'font-semibold' : 'font-medium', strong ? 'text-fg' : 'text-muted')}>
                         {t.draftCount > 0 && (
                           <>
