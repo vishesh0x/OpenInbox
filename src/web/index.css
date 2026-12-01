@@ -15,8 +15,8 @@
   --border: #e7e5e4;
   --border-strong: #d6d3d1;
   --text: #292524;
-  --text-muted: #79716b;
-  --text-faint: #948c86;
+  --text-muted: #67605b;
+  --text-faint: #746d69;
   --primary: #615fff;
   --primary-hover: #4f39f6;
   --primary-soft: #efeeff;
@@ -50,7 +50,7 @@
   --border-strong: #44403c;
   --text: #fafaf9;
   --text-muted: #a8a29e;
-  --text-faint: #78716c;
+  --text-faint: #8f8a85;
   --primary: #615fff;
   --primary-hover: #7d7bff;
   --primary-soft: #1f1d3d;
@@ -368,4 +368,37 @@ output {
 /* The gaps some icons cut into themselves (a slash, a check in a box) take the surface behind them. */
 :root {
   --ua-knockout: var(--surface);
+}
+
+/* Menus fade out over 120ms when they close. */
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.animate-fade-out {
+  animation: fade-out 0.12s ease-in forwards;
+}
+
+/* Reduced motion: no sliding, popping or pulsing; fades become near-instant. Spinners stay (they
+   signal that work is going on) and so do the animated icons, which handle this themselves. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up,
+  .animate-pop-in,
+  .animate-pulse {
+    animation: none;
+  }
+  .animate-fade-in,
+  .animate-fade-out {
+    animation-duration: 0.01ms;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

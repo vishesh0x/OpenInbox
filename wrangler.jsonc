@@ -28,7 +28,13 @@
     "crons": ["* * * * *", "17 3 * * *"]
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      // Invocation logs record every request URL. Brevo and Mailjet webhooks carry their secret in
+      // the URL path, so those logs would hold it. Errors you log yourself are still kept.
+      "invocation_logs": false
+    }
   },
   "upload_source_maps": true
 }

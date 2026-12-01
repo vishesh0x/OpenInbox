@@ -1,9 +1,9 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logos/openinbox-lockup-dark.png">
-  <img src="assets/logos/openinbox-lockup-light.png" width="320" alt="OpenInbox">
-</picture>
+<img src="assets/logos/vr-mark.png" width="96" alt="VR Mail">
+
+# VR Mail
+
 
 ### Free, unlimited business email on your own domains
 
@@ -21,14 +21,12 @@ No per-seat fees, no servers to run, no vendor holding your mail.
 
 </div>
 
-![OpenInbox: unlimited business email, forever free](assets/openinbox-social-preview-1280x640.png)
-
 > [!WARNING]
-> **OpenInbox is in beta.** It may have bugs and needs extensive testing. Try it on a spare domain before you rely on it for important mail. See [Project status](#project-status).
+> **VR Mail is in beta** (the version number, 1.0.0, does not mean it is finished). It may have bugs and needs extensive testing. Try it on a spare domain before you rely on it for important mail. See [Project status](#project-status).
 
 ## Contents
 
-- [Why OpenInbox](#why-openinbox)
+- [Why VR Mail](#why-openinbox)
 - [Who it's for](#who-its-for)
 - [Features](#features)
 - [Screenshots](#screenshots)
@@ -43,11 +41,11 @@ No per-seat fees, no servers to run, no vendor holding your mail.
 - [Contributing](#contributing)
 - [License](#license)
 
-## Why OpenInbox
+## Why VR Mail
 
-Business email usually costs a few dollars per user per month, every month. OpenInbox gives you the same thing for free: one Cloudflare Worker and one D1 database, deployed into **your** Cloudflare account with a single click. You own the data and the domains, and adding the tenth or the hundredth user costs nothing.
+Business email usually costs a few dollars per user per month, every month. VR Mail gives you the same thing for free: one Cloudflare Worker and one D1 database, deployed into **your** Cloudflare account with a single click. You own the data and the domains, and adding the tenth or the hundredth user costs nothing.
 
-| | Typical hosted email | OpenInbox |
+| | Typical hosted email | VR Mail |
 | --- | --- | --- |
 | **Price** | Per user, per month | Free on Cloudflare's free plan |
 | **Users and mailboxes** | Paid seats | Unlimited |
@@ -57,7 +55,7 @@ Business email usually costs a few dollars per user per month, every month. Open
 
 ## Who it's for
 
-| Who | What OpenInbox gives them |
+| Who | What VR Mail gives them |
 | --- | --- |
 | **Solo and indie developers** | `you@yourproduct.com` for every side project, without paying for each one |
 | **Small businesses and startups** | Shared `support@`, `sales@` and `billing@` for a growing team, with no per-seat bill |
@@ -66,7 +64,7 @@ Business email usually costs a few dollars per user per month, every month. Open
 | **Families and personal domains** | A mailbox for everyone on `yourname.com` |
 | **Privacy-minded people and self-hosters** | Mail in your own account, running code you can read |
 
-OpenInbox is built for everyday conversations. It is not a bulk or marketing sender (see [Use it responsibly](#use-it-responsibly)).
+VR Mail is built for everyday conversations. It is not a bulk or marketing sender (see [Use it responsibly](#use-it-responsibly)).
 
 ## Features
 
@@ -84,7 +82,7 @@ OpenInbox is built for everyday conversations. It is not a bulk or marketing sen
 **Admin**
 - Dashboard with traffic, free-tier usage and delivery and audit logs.
 - Domain health checks with one-click repair. DNS records (SPF, DKIM, DMARC) are written for you.
-- A sender logo per domain ([BIMI](https://bimigroup.org/)): upload a square SVG and OpenInbox hosts it and writes the `default._bimi` record.
+- A sender logo per domain ([BIMI](https://bimigroup.org/)): upload a square SVG and VR Mail hosts it and writes the `default._bimi` record.
 
 **Security**
 - HTML mail is sanitized and sandboxed, and remote images are blocked until you allow them.
@@ -124,7 +122,7 @@ OpenInbox is built for everyday conversations. It is not a bulk or marketing sen
 
 ## How it works
 
-Everything runs inside your own Cloudflare account. There is no OpenInbox server in between.
+Everything runs inside your own Cloudflare account. There is no VR Mail server in between.
 
 | Part | What it does |
 | --- | --- |
@@ -146,7 +144,7 @@ Everything runs inside your own Cloudflare account. There is no OpenInbox server
 
 **1. Click Deploy to Cloudflare**, then **Deploy**. The form asks for nothing else. Keep the default names or change them.
 
-**2. Open the Worker's `workers.dev` address.** The setup page asks for a Cloudflare API token, which OpenInbox uses to set up Email Routing and DNS for you. Click **Create token**: Cloudflare opens with every permission filled in, so you only click **Continue to summary → Create Token** and paste the token back. It is stored encrypted.
+**2. Open the Worker's `workers.dev` address.** The setup page asks for a Cloudflare API token, which VR Mail uses to set up Email Routing and DNS for you. Click **Create token**: Cloudflare opens with every permission filled in, so you only click **Continue to summary → Create Token** and paste the token back. It is stored encrypted.
 
 > [!TIP]
 > If the Worker shows no `workers.dev` URL, turn it on in the Worker's **Settings → Domains & Routes**.
@@ -178,7 +176,7 @@ Everything runs inside your own Cloudflare account. There is no OpenInbox server
 </table>
 
 <details>
-<summary>The token's permissions (filled in for you by <a href="https://dash.cloudflare.com/?to=/:account/api-tokens&amp;permissionGroupKeys=%5B%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2228f4b596e7d643029c524985477ae49a%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%229c88f9c5bce24ce7af9a958ba9c504db%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22e086da7e2179491d91ee5f35b3ca210a%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22b89a480218d04ceb98b4fe57ca29dc1f%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22c1fde68c7bcc44588cbb6ddbc16d6480%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22bf7481a1826f439697cb59a20b22293e%22%2C%22type%22%3A%22edit%22%7D%5D&amp;name=OpenInbox">this link</a>)</summary>
+<summary>The token's permissions (filled in for you by <a href="https://dash.cloudflare.com/?to=/:account/api-tokens&amp;permissionGroupKeys=%5B%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2228f4b596e7d643029c524985477ae49a%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%229c88f9c5bce24ce7af9a958ba9c504db%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22e086da7e2179491d91ee5f35b3ca210a%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22b89a480218d04ceb98b4fe57ca29dc1f%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22c1fde68c7bcc44588cbb6ddbc16d6480%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22bf7481a1826f439697cb59a20b22293e%22%2C%22type%22%3A%22edit%22%7D%5D&amp;name=VR Mail">this link</a>)</summary>
 
 | Scope | Permission | Access | |
 | --- | --- | --- | --- |
@@ -211,14 +209,14 @@ Mail is stored text-only by default, and attachments are kept only on messages u
 ## Use it responsibly
 
 > [!CAUTION]
-> OpenInbox is for real conversations with people who expect to hear from you. It is **not** a tool for cold outreach, bulk marketing, purchased lists or spam automation, and it must not be used that way.
+> VR Mail is for real conversations with people who expect to hear from you. It is **not** a tool for cold outreach, bulk marketing, purchased lists or spam automation, and it must not be used that way.
 
 - **Provider bans.** Resend, Brevo, Mailjet and other providers have strict anti-spam and acceptable-use policies. High bounce or complaint rates, unsolicited mail, or getting around daily limits (for example by opening many free accounts) can get your sending account **suspended or permanently banned**. It can also hurt your domain's reputation, so that even your normal mail lands in spam.
 - **Cloudflare's terms apply too.** Abusing Email Routing or Workers can get features or your whole account restricted.
 - **Stay within the free tiers.** If you genuinely need more volume, move to a paid plan with your provider rather than stretching free accounts.
 - **Follow anti-spam laws** such as CAN-SPAM, GDPR and CASL. Send only to people who agreed to hear from you, and honour unsubscribe requests.
 
-You are responsible for the mail you send. The OpenInbox maintainers accept no liability for suspended accounts, blocked domains or misuse.
+You are responsible for the mail you send. The VR Mail maintainers accept no liability for suspended accounts, blocked domains or misuse.
 
 ## Updating
 
@@ -251,7 +249,7 @@ Ideas and pull requests for any of these are welcome.
 
 ## Project status
 
-OpenInbox is young and under active development. **It may have bugs and needs extensive testing** across different domains, providers, mail clients and Cloudflare account setups before you rely on it for important mail.
+VR Mail is young and under active development. **It may have bugs and needs extensive testing** across different domains, providers, mail clients and Cloudflare account setups before you rely on it for important mail.
 
 - Try it on a spare domain first.
 - Keep your recovery key safe.
@@ -293,6 +291,12 @@ WORKER_NAME=openinbox
 ### Security
 
 Report security issues privately through GitHub's **Security → Report a vulnerability**, not in a public issue.
+
+Things worth knowing before you deploy:
+
+- **Password hashing is PBKDF2-SHA256 at 100,000 iterations.** That is the most Cloudflare Workers allows, which is below current guidance for PBKDF2 (about 600,000). Each hash stores its own iteration count, so they can be strengthened if Workers raises the limit. Until then, rely on the other protections: passwords need at least 10 characters, sign-in attempts are rate limited, and you can turn on two-factor sign-in for every account.
+- **Brevo and Mailjet webhooks carry a secret in the URL path**, because those providers cannot send a header. Invocation logs (which record request URLs) are turned off in `wrangler.jsonc` for that reason. If you turn them back on, treat your Workers logs as sensitive.
+- **The update notice compares against this project's upstream releases.** If you run a fork, a notice may offer an upstream update that would replace your changes.
 
 ## License
 

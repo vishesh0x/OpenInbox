@@ -4,12 +4,14 @@ import { BrowserRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError, onApiError } from './lib/api';
 import { initTheme } from './lib/theme';
+import { watchTruncation } from './lib/truncation';
 import { ToastProvider } from './components/ui/overlay';
 import { App } from './App';
 import './index.css';
 import './designs.css';
 
 initTheme();
+watchTruncation();
 
 const queryClient = new QueryClient({
   defaultOptions: {

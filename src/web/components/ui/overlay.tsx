@@ -149,10 +149,23 @@ export function ConfirmDialog({
 // there is no room, shifted into the window, and capped to the room with its own scroll.
 export function Menu({ trigger, children, align = 'end', className }: { trigger: (props: { onClick: () => void; open: boolean }) => ReactNode; children: ReactNode; align?: 'start' | 'end'; className?: string }) {
   const [open, setOpen] = useState(false);
+  // After it closes, the menu stays mounted for its 120ms fade-out.
+  const [closing, setClosing] = useState(false);
+  const wasOpen = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pointerInside = useRef(false);
-  const placement = useAnchoredPlacement(open, root, panel, { side: 'bottom', align, gap: 8 });
+  const present = open || closing;
+  const placement = useAnchoredPlacement(present, root, panel, { side: 'bottom', align, gap: 8 });
+  useEffect(() => {
+    if (wasOpen.current && !open) {
+      setClosing(true);
+      const t = setTimeout(() => setClosing(false), 120);
+      wasOpen.current = open;
+      return () => clearTimeout(t);
+    }
+    wasOpen.current = open;
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const inside = (target: EventTarget | null) => root.current?.contains(target as Node) || panel.current?.contains(target as Node);
@@ -178,12 +191,12 @@ export function Menu({ trigger, children, align = 'end', className }: { trigger:
   return (
     <div ref={root} className="relative inline-block">
       {trigger({ onClick: () => setOpen((o) => !o), open })}
-      {open &&
+      {present &&
         createPortal(
           <div
             ref={panel}
             role="menu"
-            className={cn('scroll-thin fixed z-[65] min-w-[220px] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1 shadow-pop animate-fade-in', className)}
+            className={cn('scroll-thin fixed z-[65] min-w-[220px] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1 shadow-pop', open ? 'animate-fade-in' : 'pointer-events-none animate-fade-out', className)}
             // Hidden until measured, so it never flashes in the wrong place.
             style={placement ? { left: placement.left, top: placement.top, maxHeight: placement.maxHeight } : { left: 0, top: 0, visibility: 'hidden' }}
             onPointerEnter={() => (pointerInside.current = true)}
