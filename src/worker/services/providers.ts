@@ -101,7 +101,8 @@ export async function registerWebhook(env: Env, settings: AppSettings, providerI
   const p = await getProvider(env.DB, providerId);
   const adapter = await adapterFor(env, p);
   if (!adapter.setupWebhook || !settings.appUrl) return false;
-  const token = randomToken(18);
+  // 256 bits: the URL token is the only credential on these webhooks.
+  const token = randomToken(32);
   const url =
     p.type === 'resend' ? `${settings.appUrl}/api/webhooks/resend/${p.id}` : `${settings.appUrl}/api/webhooks/${p.type}/${p.id}/${token}`;
   const hook = await adapter.setupWebhook(url);

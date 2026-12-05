@@ -5,7 +5,7 @@ import { bimiRecord, checkBimiSvg, checkCertificate, dmarcEnforced, enforcedDmar
 import { orgDomain, recordTag, senderDomain } from '../../src/worker/services/sender-logos';
 import { base32Decode, base32Encode, totpCode, verifyTotp } from '../../src/worker/lib/totp';
 import { loginNetwork } from '../../src/worker/auth/rate-limit';
-import { decrypt, encrypt } from '../../src/worker/lib/crypto';
+import { decrypt, encrypt, encryptLegacyForTest, isOutdatedCiphertext } from '../../src/worker/lib/crypto';
 import { hashPassword, verifyPassword } from '../../src/worker/lib/password';
 import { dotStuff, SmtpAdapter } from '../../src/worker/providers/smtp';
 import { ftsExpression, parseSearch } from '../../src/shared/search';
@@ -144,11 +144,26 @@ describe('crypto', () => {
 
   it('round-trips AES-GCM and falls back to the previous key during rotation', async () => {
     const enc = await encrypt(env, 'secret value');
-    expect(enc.startsWith('v1.')).toBe(true);
+    expect(enc.startsWith('v2.')).toBe(true);
+    expect(isOutdatedCiphertext(enc)).toBe(false);
     expect(await decrypt(env, enc)).toBe('secret value');
     const rotated = { ENCRYPTION_KEY: 'n'.repeat(40), ENCRYPTION_KEY_PREVIOUS: 'k'.repeat(40) } as Env;
     expect(await decrypt(rotated, enc)).toBe('secret value');
     await expect(decrypt({ ENCRYPTION_KEY: 'x'.repeat(40) } as Env, enc)).rejects.toThrow(/cannot be decrypted/);
+  });
+
+  it('still reads values written in the v1 format, and marks them for upgrade', async () => {
+    const legacy = await encryptLegacyForTest(env, 'old secret');
+    expect(legacy.startsWith('v1.')).toBe(true);
+    expect(isOutdatedCiphertext(legacy)).toBe(true);
+    expect(await decrypt(env, legacy)).toBe('old secret');
+  });
+
+  it('binds the format into v2 values, so relabelling one fails', async () => {
+    const enc = await encrypt(env, 'secret value');
+    await expect(decrypt(env, enc.replace(/^v2\./, 'v1.'))).rejects.toThrow(/cannot be decrypted/);
+    await expect(decrypt(env, enc.replace(/^v2\./, 'v9.'))).rejects.toThrow(/Unknown encrypted value format/);
+    await expect(decrypt(env, `${enc}.extra`)).rejects.toThrow(/Unknown encrypted value format/);
   });
 
   it('hashes passwords with PBKDF2', async () => {

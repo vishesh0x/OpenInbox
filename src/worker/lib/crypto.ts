@@ -1,4 +1,5 @@
-// WebCrypto helpers: AES-GCM for stored credentials (keyed by ENCRYPTION_KEY), hashing, tokens.
+// WebCrypto helpers: AES-256-GCM for stored credentials (keyed by ENCRYPTION_KEY), hashing, tokens.
+// Only quantum-resistant primitives are used here: AES-256, SHA-2 and HMAC (no RSA or ECC).
 import type { Env } from '../env';
 
 const encoder = new TextEncoder();
@@ -49,23 +50,56 @@ export async function safeEqual(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
+// Stored credentials are encrypted with AES-256-GCM under a key derived from ENCRYPTION_KEY.
+// AES-256 and SHA-2 stay approved after the post-quantum transition (NIST IR 8547): Grover's
+// algorithm at best halves their effective strength, which leaves AES-256 at the 128-bit
+// post-quantum level that CNSA 2.0 asks for. See docs/CRYPTOGRAPHY.md.
+//
+// Formats, both "<version>.<iv>.<ciphertext>" in base64url:
+//   v1  HKDF-SHA-256 key, no associated data (written by older versions; still read).
+//   v2  HKDF-SHA-512 key (CNSA 2.0 hash family) with its own salt and label, and associated data
+//       naming the format and cipher, so a value can't be replayed as another format.
+// New values are always v2. upgradeStoredSecrets() rewrites v1 values in the background.
+
+interface Suite {
+  hash: 'SHA-256' | 'SHA-512';
+  salt: string;
+  info: string;
+  aad?: Uint8Array;
+}
+
+const SUITES = {
+  v1: { hash: 'SHA-256', salt: 'openinbox', info: 'openinbox credentials v1' },
+  v2: {
+    hash: 'SHA-512',
+    salt: 'openinbox/credentials/v2',
+    info: 'openinbox credentials v2 aes-256-gcm',
+    aad: encoder.encode('openinbox:v2:aes-256-gcm'),
+  },
+} satisfies Record<string, Suite>;
+
+type SuiteId = keyof typeof SUITES;
+export const CURRENT_FORMAT: SuiteId = 'v2';
+
 const keyCache = new Map<string, Promise<CryptoKey>>();
 
-// HKDF turns any ENCRYPTION_KEY string into a 256-bit AES-GCM key.
-function aesKey(secret: string): Promise<CryptoKey> {
-  let key = keyCache.get(secret);
+// HKDF turns any ENCRYPTION_KEY string into a 256-bit AES-GCM key for one format.
+function aesKey(secret: string, id: SuiteId): Promise<CryptoKey> {
+  const cacheKey = `${id}\u0000${secret}`;
+  let key = keyCache.get(cacheKey);
   if (!key) {
+    const suite: Suite = SUITES[id];
     key = (async () => {
       const base = await crypto.subtle.importKey('raw', encoder.encode(secret), 'HKDF', false, ['deriveKey']);
       return crypto.subtle.deriveKey(
-        { name: 'HKDF', hash: 'SHA-256', salt: encoder.encode('openinbox'), info: encoder.encode('openinbox credentials v1') },
+        { name: 'HKDF', hash: suite.hash, salt: encoder.encode(suite.salt), info: encoder.encode(suite.info) },
         base,
         { name: 'AES-GCM', length: 256 },
         false,
         ['encrypt', 'decrypt'],
       );
     })();
-    keyCache.set(secret, key);
+    keyCache.set(cacheKey, key);
   }
   return key;
 }
@@ -77,31 +111,49 @@ function currentSecret(env: Env): string {
   return env.ENCRYPTION_KEY;
 }
 
-// Output format: "v1.<iv>.<ciphertext>", both base64url.
+function gcmParams(id: SuiteId, iv: Uint8Array): SubtleCryptoEncryptAlgorithm {
+  const suite: Suite = SUITES[id];
+  return suite.aad ? { name: 'AES-GCM', iv, additionalData: suite.aad, tagLength: 128 } : { name: 'AES-GCM', iv, tagLength: 128 };
+}
+
 export async function encrypt(env: Env, plaintext: string): Promise<string> {
   const iv = randomBytes(12);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(currentSecret(env)), encoder.encode(plaintext));
-  return `v1.${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ct))}`;
+  const ct = await crypto.subtle.encrypt(gcmParams(CURRENT_FORMAT, iv), await aesKey(currentSecret(env), CURRENT_FORMAT), encoder.encode(plaintext));
+  return `${CURRENT_FORMAT}.${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ct))}`;
+}
+
+function parsePayload(payload: string): { id: SuiteId; iv: Uint8Array; ct: Uint8Array } {
+  const parts = payload.split('.');
+  const [version, ivText, ctText] = parts;
+  if (parts.length !== 3 || !(version in SUITES) || !ivText || !ctText) throw new EncryptionKeyError('Unknown encrypted value format.');
+  return { id: version as SuiteId, iv: fromBase64Url(ivText), ct: fromBase64Url(ctText) };
+}
+
+// True when a stored value was written in an older format and should be encrypted again.
+export function isOutdatedCiphertext(payload: string): boolean {
+  return !payload.startsWith(`${CURRENT_FORMAT}.`);
 }
 
 // Tries ENCRYPTION_KEY, then ENCRYPTION_KEY_PREVIOUS (set during a key rotation).
 export async function decrypt(env: Env, payload: string): Promise<string> {
-  const [version, ivText, ctText] = payload.split('.');
-  if (version !== 'v1' || !ivText || !ctText) throw new EncryptionKeyError('Unknown encrypted value format.');
+  const { id, iv, ct } = parsePayload(payload);
   const secrets = [currentSecret(env), env.ENCRYPTION_KEY_PREVIOUS].filter((s): s is string => !!s);
   for (const secret of secrets) {
     try {
-      const pt = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: fromBase64Url(ivText) },
-        await aesKey(secret),
-        fromBase64Url(ctText),
-      );
+      const pt = await crypto.subtle.decrypt(gcmParams(id, iv), await aesKey(secret, id), ct);
       return decoder.decode(pt);
     } catch {
       // try the next key
     }
   }
   throw new EncryptionKeyError('Stored credentials cannot be decrypted. Was ENCRYPTION_KEY changed?');
+}
+
+// Test hook: writes a value in an older format, to exercise reading and upgrading it.
+export async function encryptLegacyForTest(env: Env, plaintext: string, id: SuiteId = 'v1'): Promise<string> {
+  const iv = randomBytes(12);
+  const ct = await crypto.subtle.encrypt(gcmParams(id, iv), await aesKey(currentSecret(env), id), encoder.encode(plaintext));
+  return `${id}.${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ct))}`;
 }
 
 export async function encryptJson(env: Env, value: unknown): Promise<string> {

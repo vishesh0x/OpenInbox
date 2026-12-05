@@ -88,7 +88,8 @@ VR Mail is built for everyday conversations. It is not a bulk or marketing sende
 - HTML mail is sanitized and sandboxed, and remote images are blocked until you allow them.
 - Mail that fails SPF, DKIM or DMARC goes to Spam.
 - Optional senders' logos ([BIMI](https://bimigroup.org/)) next to mail that passes DMARC, fetched by the server so senders can't tell when you read their mail.
-- Optional two-factor sign-in. Stored credentials are encrypted.
+- Optional two-factor sign-in. Stored credentials are encrypted with AES-256-GCM.
+- Post-quantum ready: no quantum-vulnerable public-key crypto in the app, CNSA 2.0 parameters for stored secrets, and hybrid post-quantum TLS (X25519MLKEM768) from Cloudflare. See [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md).
 
 ## Screenshots
 
@@ -295,6 +296,8 @@ WORKER_NAME=openinbox
 Report security issues privately through GitHub's **Security → Report a vulnerability**, not in a public issue.
 
 Things worth knowing before you deploy:
+
+- **Post-quantum readiness.** The cryptographic inventory and how each part stands against NIST IR 8547 is in [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md). Secrets stored by older versions are moved to the current format by the daily maintenance job.
 
 - **Password hashing is PBKDF2-SHA256 at 100,000 iterations.** That is the most Cloudflare Workers allows, which is below current guidance for PBKDF2 (about 600,000). Each hash stores its own iteration count, so they can be strengthened if Workers raises the limit. Until then, rely on the other protections: passwords need at least 10 characters, sign-in attempts are rate limited, and you can turn on two-factor sign-in for every account.
 - **Brevo and Mailjet webhooks carry a secret in the URL path**, because those providers cannot send a header. Invocation logs (which record request URLs) are turned off in `wrangler.jsonc` for that reason. If you turn them back on, treat your Workers logs as sensitive.

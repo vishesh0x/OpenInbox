@@ -5,7 +5,10 @@ coverage/
 test-results/
 playwright-report/
 test/fixtures/generated/
-docs
+# Local docs stay out of git, except the published ones.
+docs/*
+!docs/screenshots/
+!docs/CRYPTOGRAPHY.md
 
 # Secrets: local dev vars, live-test credentials, private notes
 .dev.vars

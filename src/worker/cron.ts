@@ -13,6 +13,7 @@ import { checkDomainHealth } from './services/domains';
 import { checkForUpdate } from './services/updates';
 import { logError } from './lib/log';
 import { refreshSenderLogos } from './services/sender-logos';
+import { reencryptSecrets } from './services/secrets';
 
 async function safely(name: string, fn: () => Promise<unknown>): Promise<void> {
   try {
@@ -29,6 +30,8 @@ export async function handleScheduled(controller: ScheduledController, env: Env)
     await safely('purge', () => purgeOldTrash(env));
     await safely('cleanup', () => cleanup(env));
     await safely('updates', () => checkForUpdate(env, true));
+    // Moves secrets stored in an older encryption format to the current one (a no-op once done).
+    await safely('secrets', () => reencryptSecrets(env, { all: false }));
     const domains = await all<{ id: number }>(env.DB, "SELECT id FROM domains WHERE status != 'disabled' LIMIT 5");
     for (const d of domains) await safely('health', () => checkDomainHealth(env, settings, d.id));
     return;

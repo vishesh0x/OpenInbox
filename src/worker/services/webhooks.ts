@@ -42,6 +42,15 @@ async function applyOutcome(env: Env, providerId: number, providerMessageId: str
   log('webhook.event', { providerId, outcome, found: !!msg });
 }
 
+// A malformed body is the sender's mistake (400), not a server error worth a 500 and a log entry.
+async function readJson<T>(req: Request | string): Promise<T> {
+  try {
+    return JSON.parse(typeof req === 'string' ? req : await req.text()) as T;
+  } catch {
+    throw new HttpError(400, 'bad_request', 'The webhook body is not valid JSON.');
+  }
+}
+
 async function providerById(db: D1Database, id: number, type: string): Promise<ProviderRow> {
   const p = await first<ProviderRow>(db, 'SELECT * FROM providers WHERE id = ? AND type = ?', id, type);
   if (!p) throw new HttpError(404, 'not_found', 'Unknown webhook.');
@@ -69,9 +78,9 @@ export async function handleResendWebhook(env: Env, providerId: number, req: Req
   const body = await req.text();
   if (!p.webhook_secret) throw new HttpError(403, 'forbidden', 'Webhook signing secret not configured.');
   if (!(await verifySvix(await decrypt(env, p.webhook_secret), req.headers, body))) throw new HttpError(401, 'bad_signature', 'Invalid signature.');
-  const event = JSON.parse(body) as { type: string; data: { email_id: string; to?: string[]; bounce?: { type?: string; message?: string } } };
+  const event = await readJson<{ type: string; data: { email_id: string; to?: string[]; bounce?: { type?: string; message?: string } } }>(body);
   const map: Record<string, Outcome> = { 'email.delivered': 'delivered', 'email.bounced': 'bounced', 'email.complained': 'complained' };
-  const outcome = map[event.type];
+  const outcome = map[event?.type];
   if (!outcome || !event.data?.email_id) return;
   const hard = outcome === 'bounced' ? !/transient|temporary/i.test(event.data.bounce?.type ?? '') : false;
   await applyOutcome(env, p.id, event.data.email_id, outcome, event.data.to ?? [], hard, event.data.bounce?.message);
@@ -84,7 +93,8 @@ async function checkToken(env: Env, p: ProviderRow, token: string): Promise<void
 export async function handleBrevoWebhook(env: Env, providerId: number, token: string, req: Request): Promise<void> {
   const p = await providerById(env.DB, providerId, 'brevo');
   await checkToken(env, p, token);
-  const e = (await req.json()) as { event?: string; email?: string; 'message-id'?: string; reason?: string };
+  const e = await readJson<{ event?: string; email?: string; 'message-id'?: string; reason?: string }>(req);
+  if (!e || typeof e !== 'object') return;
   const id = e['message-id']?.replace(/^<|>$/g, '');
   if (!id || !e.event) return;
   const ev = e.event.toLowerCase();
@@ -97,10 +107,10 @@ export async function handleBrevoWebhook(env: Env, providerId: number, token: st
 export async function handleMailjetWebhook(env: Env, providerId: number, token: string, req: Request): Promise<void> {
   const p = await providerById(env.DB, providerId, 'mailjet');
   await checkToken(env, p, token);
-  const payload = (await req.json()) as unknown;
+  const payload = await readJson<unknown>(req);
   const events = (Array.isArray(payload) ? payload : [payload]) as { event?: string; email?: string; MessageID?: number; hard_bounce?: boolean; error?: string }[];
   for (const e of events) {
-    if (!e.MessageID || !e.event) continue;
+    if (!e || typeof e !== 'object' || !e.MessageID || !e.event) continue;
     const outcome: Outcome | null = e.event === 'sent' ? 'delivered' : e.event === 'bounce' || e.event === 'blocked' ? 'bounced' : e.event === 'spam' ? 'complained' : null;
     if (outcome) await applyOutcome(env, p.id, String(e.MessageID), outcome, e.email ? [e.email] : [], !!e.hard_bounce || e.event === 'blocked', e.error);
   }
